@@ -1,0 +1,17 @@
+{
+  "background_color": "#ffffff",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "AgroVeille",
+  "orientation": "any",
+  "scope": "/AgroVeille/",
+  "short_name": "AgroVeille",
+  "start_url": "/AgroVeille/",
+  "theme_color": "#ffffff",
+  "id": "AgroVeille",
+  "description": "Pilotez votre élevage",
+  "lang": "fr",
+  "categories": [
+    "business"
+  ]
+}
