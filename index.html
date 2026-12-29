@@ -1,0 +1,2022 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgroVielle — Santé, Suivi &amp; Rations</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23ffffff'/%3E%3Cpath d='M36 6 A26 26 0 0 1 56 44' fill='none' stroke='%230f2942' stroke-width='5.5' stroke-linecap='round'/%3E%3Cpath d='M26 57 A26 26 0 0 1 9 20' fill='none' stroke='%2315803d' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M12 24 C7 18 11 10 19 13 C17 19 15 22 12 24 Z' fill='%2316a34a'/%3E%3Cpath d='M28 15 L34 11 L39 16 L35 22 L28 21 Z' fill='%23f59e0b'/%3E%3Cpath d='M32 10 C34 7 38 8 37 12' fill='%23dc2626'/%3E%3Cpath d='M21 31 C21 24 43 24 43 32 L40 42 L24 42 Z' fill='%2392400e'/%3E%3Cpath d='M23 26 C19 22 18 25 22 29 M41 26 C45 22 46 25 42 29' fill='none' stroke='%2378350f' stroke-width='2.5' stroke-linecap='round'/%3E%3Crect x='21' y='38' width='22' height='15' rx='7' fill='%23f8fafc' stroke='%230f2942' stroke-width='2'/%3E%3Ccircle cx='15' cy='47' r='5.5' fill='%2316a34a'/%3E%3Cpath d='M15 44.5 v5 M12.5 47 h5' stroke='%23ffffff' stroke-width='1.8' stroke-linecap='round'/%3E%3Cpath d='M22 54 L27 54 L30 49 L33 58 L36 53 L41 53' fill='none' stroke='%234ade80' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            overflow-x: hidden;
+        }
+        .tab-view.hidden { display: none; }
+        .tab-btn {
+            min-height: 48px;
+            transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease, background-color 180ms ease, color 180ms ease;
+        }
+        .tab-btn:not(:disabled):hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 22px -12px rgba(15, 23, 42, 0.35);
+        }
+        .tab-btn-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        @media print {
+            .no-print { display: none !important; }
+            #receipt-modal {
+                position: static !important;
+                background: #fff !important;
+                padding: 0 !important;
+            }
+            #receipt-printable-card {
+                box-shadow: none !important;
+                border: 1px solid #cbd5e1 !important;
+                max-width: 100% !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+    <!-- EN-TÊTE RESPONSIVE -->
+    <header class="sticky top-0 z-40 bg-emerald-950 text-white border-b border-emerald-800/70 shadow-md no-print">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+            <!-- Marque AgroVielle -->
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="h-11 shrink-0 rounded-2xl bg-white px-2.5 py-1 flex items-center gap-2 shadow-xs border border-emerald-200/80">
+                    <!-- Logo réaliste AgroVielle avec repli SVG intégré -->
+                    <img id="brand-logo-header" src="watermarked_img_16714421912758380412.jpg" alt="Logo AgroVielle — Santé, Suivi &amp; Rations" onerror="handleBrandLogoError(this)" class="h-9 w-auto max-w-[138px] object-contain rounded-lg shrink-0">
+                </div>
+                <div class="min-w-0 hidden sm:block">
+                    <p class="text-[11px] text-emerald-200/90 truncate" data-i18n="header_sub">Burkina Faso • Multi-Espèces</p>
+                </div>
+            </div>
+
+            <!-- Contrôles langue, rôle & notifications -->
+            <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                <!-- Indicateur mode hors ligne / synchro -->
+                <span id="offline-sync-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-black bg-emerald-800/90 text-emerald-200 border border-emerald-600/70">
+                    <i id="offline-sync-icon" class="fa-solid fa-wifi"></i>
+                    <span id="offline-sync-text">Synchronisé</span>
+                </span>
+
+                <div class="inline-flex rounded-xl bg-emerald-900/90 p-0.5 border border-emerald-700/70" role="group" aria-label="Language switcher">
+                    <button type="button" data-lang="fr" onclick="setLanguage('fr')" class="lang-btn px-2.5 py-1 rounded-lg text-xs font-extrabold bg-amber-400 text-emerald-950">FR</button>
+                    <button type="button" data-lang="en" onclick="setLanguage('en')" class="lang-btn px-2.5 py-1 rounded-lg text-xs font-extrabold text-emerald-100 hover:bg-emerald-800">EN</button>
+                    <button type="button" data-lang="ar" onclick="setLanguage('ar')" class="lang-btn px-2.5 py-1 rounded-lg text-xs font-extrabold text-emerald-100 hover:bg-emerald-800">AR</button>
+                </div>
+
+                <button type="button" onclick="toggleRoleSwitch()" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-amber-200 border border-emerald-600/60 text-xs font-extrabold flex items-center gap-1.5">
+                    <i class="fa-solid fa-repeat"></i>
+                    <span id="role-switch-label" data-i18n="switch_to_client">Espace Client</span>
+                </button>
+
+                <button type="button" onclick="toggleNotifDrawer()" class="relative w-9 h-9 rounded-xl bg-emerald-800 hover:bg-emerald-700 flex items-center justify-center border border-emerald-600/60" aria-label="Notifications">
+                    <i class="fa-solid fa-bell text-sm text-amber-300"></i>
+                    <span id="notif-badge" class="hidden absolute -top-1 -end-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-black flex items-center justify-center">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- TIROIR DE NOTIFICATIONS -->
+    <div id="notif-drawer" class="hidden fixed top-16 end-3 sm:end-6 z-50 w-80 max-w-[calc(100vw-1.5rem)] bg-white rounded-2xl shadow-2xl border border-slate-200 p-4 space-y-3 no-print">
+        <div class="flex items-center justify-between">
+            <h3 class="text-sm font-black text-slate-900" data-i18n="notif_title">Notifications instantanées</h3>
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="markAllNotifsRead()" class="text-[11px] font-bold text-emerald-700 hover:underline" data-i18n="notif_read">Tout lire</button>
+                <button type="button" onclick="toggleNotifDrawer()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+        </div>
+        <div id="notif-list" class="max-h-64 overflow-y-auto space-y-2 text-xs"></div>
+    </div>
+
+    <!-- BANNIÈRE TOAST -->
+    <div id="toast-box" class="hidden fixed bottom-5 end-5 z-50 max-w-sm bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl border border-emerald-500/40 text-xs font-bold flex items-center gap-2.5 no-print">
+        <i class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
+        <span id="toast-text"></span>
+    </div>
+
+    <!-- CONTENU PRINCIPAL -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 space-y-6">
+
+        <!-- 0. ÉCRAN D'ACCUEIL / CHOIX DE RÔLE -->
+        <section id="role-gate" class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+            <div class="max-w-3xl space-y-3">
+                <div class="inline-flex flex-wrap items-center gap-3 px-4 py-2.5 rounded-2xl bg-white border border-slate-200 shadow-xs">
+                    <img id="brand-logo-gate" src="watermarked_img_16714421912758380412.jpg" alt="Logo AgroVielle — Santé, Suivi &amp; Rations" onerror="handleBrandLogoError(this)" class="h-20 w-auto max-w-[240px] object-contain rounded-xl shrink-0">
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="triggerBrandLogoUpload()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold">
+                            <i class="fa-solid fa-image mr-1"></i>Remplacer logo
+                        </button>
+                        <button type="button" onclick="resetBrandLogo()" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-[11px] font-bold">
+                            Réinitialiser
+                        </button>
+                        <input id="brand-logo-input" type="file" accept="image/*" onchange="handleBrandLogoUpload(event)" class="hidden">
+                    </div>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-900" data-i18n="gate_title">Choisissez votre espace</h2>
+                <p class="text-sm text-slate-600" data-i18n="gate_desc">Pilotez votre élevage avec des modules codés par couleur : Effectifs (indigo), Rations (vert vif), Diagnostic (bleu), Ambiance (ambre/orange) avec traçabilité de la source de mesure, Commandes et Vente directe.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <button type="button" onclick="enterRole('breeder')" class="text-start p-6 rounded-3xl border-2 border-emerald-700 bg-emerald-50/50 hover:bg-emerald-50 transition space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="w-12 h-12 rounded-2xl bg-emerald-800 text-amber-300 flex items-center justify-center text-xl"><i class="fa-solid fa-tractor"></i></span>
+                        <span class="text-xs font-black px-3 py-1 rounded-full bg-emerald-900 text-white" data-i18n="gate_breeder_tag">Essai 3j unique / Forfait</span>
+                    </div>
+                    <h3 class="text-xl font-black text-slate-900" data-i18n="gate_breeder_title">Espace Éleveur</h3>
+                    <p class="text-xs sm:text-sm text-slate-600" data-i18n="gate_breeder_desc">Identité, essai gratuit 3 jours non renouvelable ou forfaits renouvelables vers +22664296581, Effectifs, Rations, Diagnostic photo, Ambiance (avec source de mesure), Commandes, Vente et exports CSV/JSON.</p>
+                </button>
+
+                <button type="button" onclick="enterRole('client')" class="text-start p-6 rounded-3xl border-2 border-amber-400 bg-amber-50/50 hover:bg-amber-50 transition space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="w-12 h-12 rounded-2xl bg-amber-500 text-slate-950 flex items-center justify-center text-xl"><i class="fa-solid fa-store"></i></span>
+                        <span class="text-xs font-black px-3 py-1 rounded-full bg-amber-200 text-amber-950" data-i18n="gate_client_tag">Accès direct</span>
+                    </div>
+                    <h3 class="text-xl font-black text-slate-900" data-i18n="gate_client_title">Espace Client (Marketplace)</h3>
+                    <p class="text-xs sm:text-sm text-slate-600" data-i18n="gate_client_desc">Parcourez les annonces directes AgroVielle avec photo et le catalogue Vivant / Mort, filtrez par état ou espèce et passez commande instantanément.</p>
+                </button>
+            </div>
+        </section>
+
+        <!-- ESPACE ÉLEVEUR -->
+        <section id="breeder-portal" class="hidden space-y-5">
+            <!-- Barre d'état accès & exports -->
+            <div class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3 no-print">
+                <div class="space-y-1">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span id="access-status-pill" class="px-3 py-1 rounded-full text-xs font-black bg-rose-100 text-rose-800">Accès verrouillé</span>
+                        <span id="farm-identity-summary" class="text-xs font-bold text-slate-600">Identité non enregistrée</span>
+                    </div>
+                    <p id="access-detail-text" class="text-xs text-slate-500">Complétez Identité puis Forfait (essai 3j unique ou abonnement vers +22664296581).</p>
+                </div>
+
+                <!-- Tableau de compte rapide (KPIs dont Total Morts) -->
+                <div class="grid grid-cols-3 gap-2 text-center">
+                    <div class="px-3 py-2 rounded-2xl bg-indigo-50 border border-indigo-200">
+                        <p class="text-[10px] font-black uppercase text-indigo-700">Vivants</p>
+                        <p id="account-alive-total" class="text-sm sm:text-base font-black text-indigo-950">0</p>
+                    </div>
+                    <div class="px-3 py-2 rounded-2xl bg-rose-50 border border-rose-200">
+                        <p class="text-[10px] font-black uppercase text-rose-700">Morts</p>
+                        <p id="account-dead-total" class="text-sm sm:text-base font-black text-rose-800">0</p>
+                    </div>
+                    <div class="px-3 py-2 rounded-2xl bg-slate-100 border border-slate-200">
+                        <p class="text-[10px] font-black uppercase text-slate-600">Valeur</p>
+                        <p id="account-value-total" class="text-sm sm:text-base font-black text-slate-900">0 F</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 flex-wrap">
+                    <button id="onboarding-review-btn" type="button" onclick="openOnboardingReview()" class="hidden px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold flex items-center gap-1.5">
+                        <i class="fa-solid fa-user-check"></i>
+                        <span data-i18n="btn_review">Réviser</span>
+                    </button>
+                    <button type="button" onclick="applyZeroZeroPrefill()" class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-extrabold flex items-center gap-1.5">
+                        <i class="fa-solid fa-rotate-left"></i>
+                        <span>Pré-remplissage 00</span>
+                    </button>
+                    <button type="button" onclick="exportRecordsCSV()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold flex items-center gap-1.5">
+                        <i class="fa-solid fa-file-csv text-emerald-700"></i>
+                        <span data-i18n="export_csv">Export CSV</span>
+                    </button>
+                    <button type="button" onclick="exportRecordsJSON()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold flex items-center gap-1.5">
+                        <i class="fa-solid fa-file-code text-amber-700"></i>
+                        <span data-i18n="export_json">Export JSON</span>
+                    </button>
+                    <button type="button" onclick="triggerJSONImport()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold flex items-center gap-1.5">
+                        <i class="fa-solid fa-file-import text-indigo-700"></i>
+                        <span>Import JSON</span>
+                    </button>
+                    <input id="import-json-input" type="file" accept="application/json,.json" onchange="importRecordsJSON(event)" class="hidden">
+                    <button type="button" onclick="openReceiptModal()" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 text-xs font-extrabold flex items-center gap-1.5">
+                        <i class="fa-solid fa-receipt"></i>
+                        <span data-i18n="receipt_btn">Reçu imprimable</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Navigation des onglets Éleveur (titres courts 1-2 mots + code couleur par fonction) -->
+            <nav id="breeder-tabs-nav" class="flex gap-2 overflow-x-auto pb-2 pt-0.5 no-print" aria-label="Onglets Éleveur">
+                <!-- Onboarding -->
+                <button type="button" data-tab="identity" data-onboarding="true" onclick="switchTab('identity')" class="tab-btn shrink-0 px-3.5 py-2 rounded-2xl text-xs font-black bg-white text-slate-800 border-2 border-slate-200 inline-flex items-center gap-2">
+                    <span class="tab-btn-icon bg-slate-100 text-slate-700"><i class="fa-solid fa-id-card"></i></span>
+                    <span data-i18n="tab_identity">Identité</span>
+                </button>
+                <button type="button" data-tab="subscription" data-onboarding="true" onclick="switchTab('subscription')" class="tab-btn shrink-0 px-3.5 py-2 rounded-2xl text-xs font-black bg-white text-slate-800 border-2 border-slate-200 inline-flex items-center gap-2">
+                    <span class="tab-btn-icon bg-slate-100 text-slate-700"><i class="fa-solid fa-shield-halved"></i></span>
+                    <span data-i18n="tab_subscription">Forfait</span>
+                </button>
+
+                <!-- Onglets opérationnels -->
+                <button type="button" data-tab="stock" onclick="switchTab('stock')" class="tab-btn shrink-0 px-3.5 py-2 rounded-2xl text-xs font-black bg-indigo-50 text-indigo-950 border-2 border-indigo-200 inline-flex items-center gap-2">
+                    <span class="tab-btn-icon bg-indigo-600 text-white"><i class="fa-solid fa-layer-group"></i></span>
+                    <span data-i18n="tab_stock">Effectifs</span>
+                </button>
+                <button type="button" data-tab="nutrition" onclick="switchTab('nutrition')" class="tab-btn shrink-0 px-3.5 py-2 rounded-2xl text-xs font-black bg-green-50 text-green-950 border-2 border-green-200 inline-flex items-center gap-2">
+                    <span class="tab-btn-icon bg-green-600 text-white"><i class="fa-solid fa-wheat-awn"></i></span>
+                    <span data-i18n="tab_nutrition">Rations</span>
+                </button>
+                <button type="button" data-tab="health" onclick="switchTab('health')" class="tab-btn shrink-0 px-3.5 py-2 rounded-2xl text-xs font-black bg-blue-50 text-blue-950 border-2 border-blue-200 inline-flex items-center gap-2">
+                    <span class="tab-btn-icon bg-blue-600 text-white"><i class="fa-solid fa-stethoscope"></i></span>
+                    <span data-i18n="tab_health">Diagnostic</span>
+                </button>
+                <button type="button" data-tab="ambiance" onclick="switchTab('ambiance')" class="tab-btn shrink-0 px-3.5 py-2 rounded-2xl text-xs font-black bg-amber-50 text-amber-950 border-2 border-amber-200 inline-flex items-center gap-2">
+                    <span class="tab-btn-icon bg-amber-500 text-white"><i class="fa-solid fa-temperature-half"></i></span>
+                    <span data-i18n="tab_ambiance">Ambiance</span>
+                </button>
+                <button type="button" data-tab="orders" onclick="switchTab('orders')" class="tab-btn shrink-0 px-3.5 py-2 rounded-2xl text-xs font-black bg-orange-50 text-orange-950 border-2 border-orange-200 inline-flex items-center gap-2">
+                    <span class="tab-btn-icon bg-orange-600 text-white"><i class="fa-solid fa-clipboard-check"></i></span>
+                    <span data-i18n="tab_orders">Commandes</span>
+                </button>
+                <button type="button" data-tab="marketplace" onclick="switchTab('marketplace')" class="tab-btn shrink-0 px-3.5 py-2 rounded-2xl text-xs font-black bg-fuchsia-50 text-fuchsia-950 border-2 border-fuchsia-200 inline-flex items-center gap-2">
+                    <span class="tab-btn-icon bg-fuchsia-600 text-white"><i class="fa-solid fa-store"></i></span>
+                    <span data-i18n="tab_marketplace">Vente</span>
+                </button>
+            </nav>
+
+            <!-- 1. IDENTITÉ -->
+            <div id="view-identity" class="tab-view bg-white rounded-3xl overflow-hidden border border-slate-200 shadow-sm">
+                <div class="h-1.5 bg-slate-800"></div>
+                <div class="p-6 space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-lg font-black text-slate-900">Identité de l'Éleveur &amp; de la Ferme</h3>
+                            <p class="text-xs text-slate-500">Étape obligatoire 1/2 : l'enregistrement débloque l'onglet <strong>Forfait</strong>.</p>
+                        </div>
+                        <button type="button" onclick="resetIdentityFields()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
+                            Pré-remplissage 00
+                        </button>
+                    </div>
+
+                    <form onsubmit="saveIdentity(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold mb-1">Nom complet *</label>
+                            <input id="id-name" type="text" required placeholder="00" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold mb-1">Nom de la ferme *</label>
+                            <input id="id-farm" type="text" required placeholder="00" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold mb-1">Téléphone / WhatsApp *</label>
+                            <input id="id-phone" type="tel" required placeholder="+22600000000" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold mb-1">Région / Ville (Burkina Faso) *</label>
+                            <select id="id-region" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white">
+                                <option value="Centre (Ouagadougou)">Centre (Ouagadougou)</option>
+                                <option value="Hauts-Bassins (Bobo-Dioulasso)">Hauts-Bassins (Bobo-Dioulasso)</option>
+                                <option value="Sahel (Dori)">Sahel (Dori)</option>
+                                <option value="Est (Fada N'Gourma)">Est (Fada N'Gourma)</option>
+                                <option value="Plateau-Central (Ziniaré)">Plateau-Central (Ziniaré)</option>
+                                <option value="Boucle du Mouhoun (Dédougou)">Boucle du Mouhoun (Dédougou)</option>
+                                <option value="Centre-Nord (Kaya)">Centre-Nord (Kaya)</option>
+                                <option value="Sud-Ouest (Gaoua)">Sud-Ouest (Gaoua)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold mb-1">Espèces principales</label>
+                            <input id="id-species" type="text" placeholder="Bovins, Ovins, Caprins, Volailles" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold mb-1">Numéro IFU / Coopérative</label>
+                            <input id="id-ifu" type="text" placeholder="00" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm">
+                        </div>
+                        <div class="sm:col-span-2 lg:col-span-3 flex flex-wrap items-center justify-between gap-3 pt-2">
+                            <p class="text-xs text-slate-500">Vos données AgroVielle sont enregistrées localement dans votre navigateur.</p>
+                            <button type="submit" class="px-5 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-black flex items-center gap-2">
+                                <i class="fa-solid fa-check-circle"></i>
+                                <span>Enregistrer &amp; passer au Forfait</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- 2. FORFAIT (Essai & Paiement) -->
+            <div id="view-subscription" class="tab-view hidden bg-white rounded-3xl overflow-hidden border border-slate-200 shadow-sm">
+                <div class="h-1.5 bg-amber-500"></div>
+                <div class="p-6 space-y-6">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h3 class="text-lg font-black text-slate-900">Essai Gratuit Unique (3 jours) &amp; Abonnements</h3>
+                            <p class="text-xs text-slate-500">Réception Mobile Money / Orange Money / Moov Africa : <strong class="text-emerald-800">+22664296581</strong></p>
+                        </div>
+                        <span id="trial-usage-badge" class="px-3 py-1 rounded-full text-xs font-black bg-amber-100 text-amber-900">Essai 3j : Disponible</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <div class="rounded-2xl border-2 border-amber-400 bg-amber-50/60 p-4 flex flex-col justify-between space-y-3">
+                            <div>
+                                <span class="text-[11px] font-black uppercase text-amber-900">Usage unique • Non renouvelable</span>
+                                <h4 class="text-base font-black text-slate-900 mt-1">Essai Gratuit 3 Jours</h4>
+                                <p class="text-2xl font-black text-emerald-900 mt-2">0 FCFA</p>
+                                <p class="text-xs text-slate-600 mt-1">Accès complet pendant 72h. Non réactivable après expiration.</p>
+                            </div>
+                            <button id="btn-start-trial" type="button" onclick="activateTrial()" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-black">
+                                Activer l'essai 3 jours
+                            </button>
+                        </div>
+
+                        <div class="rounded-2xl border border-slate-200 p-4 flex flex-col justify-between space-y-3">
+                            <div>
+                                <span class="text-[11px] font-black uppercase text-emerald-700">Renouvelable</span>
+                                <h4 class="text-base font-black text-slate-900 mt-1">Mensuel</h4>
+                                <p class="text-2xl font-black text-slate-900 mt-2">5 000 FCFA</p>
+                                <p class="text-xs text-slate-500 mt-1">30 jours • Multi-espèces &amp; Marketplace</p>
+                            </div>
+                            <button type="button" onclick="selectPlan('Mensuel', 5000, 30)" class="w-full py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-black">
+                                Choisir Mensuel
+                            </button>
+                        </div>
+
+                        <div class="rounded-2xl border border-slate-200 p-4 flex flex-col justify-between space-y-3">
+                            <div>
+                                <span class="text-[11px] font-black uppercase text-emerald-700">Renouvelable</span>
+                                <h4 class="text-base font-black text-slate-900 mt-1">Trimestriel</h4>
+                                <p class="text-2xl font-black text-slate-900 mt-2">13 500 FCFA</p>
+                                <p class="text-xs text-slate-500 mt-1">90 jours • Économisez 1 500 FCFA</p>
+                            </div>
+                            <button type="button" onclick="selectPlan('Trimestriel', 13500, 90)" class="w-full py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-black">
+                                Choisir Trimestriel
+                            </button>
+                        </div>
+
+                        <div class="rounded-2xl border border-emerald-700 bg-emerald-50/40 p-4 flex flex-col justify-between space-y-3">
+                            <div>
+                                <span class="text-[11px] font-black uppercase text-emerald-800">Renouvelable • Recommandé</span>
+                                <h4 class="text-base font-black text-slate-900 mt-1">Annuel</h4>
+                                <p class="text-2xl font-black text-slate-900 mt-2">48 000 FCFA</p>
+                                <p class="text-xs text-slate-500 mt-1">365 jours • Reçus &amp; Exports illimités</p>
+                            </div>
+                            <button type="button" onclick="selectPlan('Annuel', 48000, 365)" class="w-full py-2.5 rounded-xl bg-emerald-900 hover:bg-emerald-950 text-white text-xs font-black">
+                                Choisir Annuel
+                            </button>
+                        </div>
+                    </div>
+
+                    <form onsubmit="confirmSubscriptionPayment(event)" class="rounded-2xl bg-slate-50 border border-slate-200 p-4 sm:p-5 grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+                        <div>
+                            <label class="block text-xs font-bold mb-1">Forfait sélectionné</label>
+                            <input id="pay-plan-name" type="text" readonly value="Mensuel (5 000 FCFA)" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold mb-1">Opérateur / Canal</label>
+                            <select id="pay-operator" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm">
+                                <option value="Orange Money BF (+22664296581)">Orange Money BF → +22664296581</option>
+                                <option value="Moov Money BF (+22664296581)">Moov Money BF → +22664296581</option>
+                                <option value="Coris Money / Transfert (+22664296581)">Coris Money → +22664296581</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold mb-1">Référence transaction *</label>
+                            <input id="pay-ref" type="text" required placeholder="TX-BF-0000" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm">
+                        </div>
+                        <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-sm font-black">
+                            Confirmer &amp; Activer
+                        </button>
+                    </form>
+
+                    <div id="subscription-history" class="space-y-2">
+                        <h4 class="text-xs font-black uppercase text-slate-500">Historique des forfaits / essais</h4>
+                        <div id="subscription-history-list" class="text-xs text-slate-600 divide-y divide-slate-100 border border-slate-200 rounded-2xl px-4"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. EFFECTIFS (INDIGO — Bandes, cycles, stock & arrivages) -->
+            <div id="view-stock" class="tab-view hidden bg-white rounded-3xl overflow-hidden border border-indigo-200 shadow-sm">
+                <div class="h-2 bg-indigo-600"></div>
+                <div class="p-6 space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <span class="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-indigo-700"><i class="fa-solid fa-layer-group"></i> Bandes, Cycles &amp; Arrivages</span>
+                            <h3 class="text-lg font-black text-slate-900">Effectifs</h3>
+                        </div>
+                        <div class="flex items-center gap-2 text-xs font-black flex-wrap">
+                            <span class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-900">Lots : <span id="stock-count">0</span></span>
+                            <span class="px-3 py-1 rounded-full bg-rose-100 text-rose-900">Morts : <span id="stock-dead-count">0</span></span>
+                            <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-800">Valeur : <span id="stock-value">0</span> FCFA</span>
+                            <button type="button" onclick="exportBatchSummaryCSV()" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 font-black flex items-center gap-1.5">
+                                <i class="fa-solid fa-file-csv"></i>
+                                <span>CSV Bande</span>
+                            </button>
+                            <button type="button" onclick="printBatchSummaryPDF()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-black flex items-center gap-1.5">
+                                <i class="fa-solid fa-file-pdf"></i>
+                                <span>PDF Bande</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Saisie rapide à l'arrivée (gros boutons terrain + mortalité/réforme) -->
+                    <div class="rounded-2xl border-2 border-indigo-300 bg-indigo-50/70 p-4 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h4 class="text-sm font-black text-indigo-950 flex items-center gap-2">
+                                    <i class="fa-solid fa-bolt text-indigo-600"></i>
+                                    Saisie rapide à l'arrivée &amp; suivi quotidien
+                                </h4>
+                                <p class="text-[11px] text-indigo-900/80">Gros boutons tactiles pour le déchargement et suivi de mortalité/réforme en temps réel.</p>
+                            </div>
+                            <span id="rapid-live-badge" class="px-3 py-1 rounded-full bg-indigo-700 text-white text-xs font-black">
+                                Effectif vivant : <span id="rapid-live-count">0</span>
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                            <!-- Compteur d'arrivée -->
+                            <div class="space-y-2.5">
+                                <label class="block text-xs font-black text-indigo-950">Compteur d'arrivée (têtes déchargées)</label>
+                                <div class="grid grid-cols-4 gap-2">
+                                    <button type="button" onclick="adjustRapidCount(1)" class="min-h-[52px] rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-base font-black shadow-xs">+1</button>
+                                    <button type="button" onclick="adjustRapidCount(5)" class="min-h-[52px] rounded-2xl bg-indigo-700 hover:bg-indigo-800 active:scale-95 text-white text-base font-black shadow-xs">+5</button>
+                                    <button type="button" onclick="adjustRapidCount(10)" class="min-h-[52px] rounded-2xl bg-indigo-800 hover:bg-indigo-900 active:scale-95 text-white text-base font-black shadow-xs">+10</button>
+                                    <button type="button" onclick="addRapidBatch()" class="min-h-[52px] rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-95 text-white text-xs font-black shadow-xs">+ Lot</button>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <input id="rapid-lot-name" type="text" placeholder="Nom bande (ex: Poulets Chair #4)" class="flex-1 rounded-xl border border-indigo-200 bg-white px-3 py-2 text-xs font-bold">
+                                    <button type="button" onclick="commitRapidArrival()" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-black">Valider arrivée</button>
+                                </div>
+                            </div>
+
+                            <!-- Mortalité / Réforme quotidienne -->
+                            <div class="space-y-2.5">
+                                <label class="block text-xs font-black text-rose-900">Mortalité / Réforme du jour</label>
+                                <div class="flex items-center gap-2">
+                                    <input id="rapid-mortality-input" type="number" min="0" value="0" class="w-28 rounded-xl border-2 border-rose-300 bg-white px-3 py-2.5 text-base font-black text-rose-900">
+                                    <input id="rapid-mortality-reason" type="text" placeholder="Cause (chaleur, maladie, réforme)" class="flex-1 rounded-xl border border-rose-200 bg-white px-3 py-2.5 text-xs">
+                                    <button type="button" onclick="logDailyMortality()" class="min-h-[46px] px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black">Enregistrer</button>
+                                </div>
+                                <p id="mortality-alert-text" class="hidden text-[11px] font-black text-rose-800 bg-rose-100 border border-rose-300 rounded-xl px-3 py-1.5">
+                                    <i class="fa-solid fa-triangle-exclamation mr-1"></i>
+                                    Alerte mortalité anormale : consultez rapidement un vétérinaire.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form onsubmit="addStockItem(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 bg-indigo-50/60 p-4 rounded-2xl border border-indigo-200">
+                        <input id="stock-species" type="text" required placeholder="Bande / Espèce" class="rounded-xl border border-indigo-200 px-3 py-2 text-sm bg-white">
+                        <select id="stock-category" class="rounded-xl border border-indigo-200 px-3 py-2 text-sm bg-white">
+                            <option value="Animaux">Animaux (Bande)</option>
+                            <option value="Cycle en cours">Cycle en cours</option>
+                            <option value="Arrivage">Arrivage</option>
+                            <option value="Alimentation">Stock Aliment</option>
+                        </select>
+                        <input id="stock-qty" type="number" min="0" required placeholder="Effectif / Qté" class="rounded-xl border border-indigo-200 px-3 py-2 text-sm bg-white">
+                        <input id="stock-unit-price" type="number" min="0" required placeholder="Prix unit. (FCFA)" class="rounded-xl border border-indigo-200 px-3 py-2 text-sm bg-white">
+                        <input id="stock-arrival-date" type="date" class="rounded-xl border border-indigo-200 px-3 py-2 text-sm bg-white">
+                        <button type="submit" class="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-black px-4 py-2">
+                            + Ajouter
+                        </button>
+                    </form>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="border-b border-indigo-100 text-indigo-700 uppercase">
+                                    <th class="py-2.5 px-3">Bande / Espèce</th>
+                                    <th class="py-2.5 px-3">Cycle / Type</th>
+                                    <th class="py-2.5 px-3">Quantité</th>
+                                    <th class="py-2.5 px-3 text-rose-700">Morts</th>
+                                    <th class="py-2.5 px-3">Prix unit.</th>
+                                    <th class="py-2.5 px-3">Date</th>
+                                    <th class="py-2.5 px-3 text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="stock-table-body" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. RATIONS (VERT VIF — Alimentation & rations par phases) -->
+            <div id="view-nutrition" class="tab-view hidden bg-white rounded-3xl overflow-hidden border border-green-200 shadow-sm">
+                <div class="h-2 bg-green-600"></div>
+                <div class="p-6 space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <span class="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-green-700"><i class="fa-solid fa-wheat-awn"></i> Alimentation &amp; Eau</span>
+                            <h3 class="text-lg font-black text-slate-900">Rations</h3>
+                        </div>
+                        <button type="button" onclick="exportBatchSummaryCSV()" class="px-3 py-1.5 rounded-xl bg-green-50 hover:bg-green-100 text-green-900 border border-green-200 text-xs font-black flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-csv"></i>
+                            <span>Exporter courbes CSV</span>
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                        <form onsubmit="calculateNutrition(event)" class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3 bg-green-50/70 p-4 rounded-2xl border border-green-200">
+                            <div>
+                                <label class="block text-xs font-bold mb-1 text-green-950">Espèce / Profil calibré</label>
+                                <select id="nut-species" class="w-full rounded-xl border border-green-200 bg-white px-3 py-2 text-sm">
+                                    <option value="Poulets de chair">Poulets de chair (croissance rapide)</option>
+                                    <option value="Pondeuses">Pondeuses (ponte / calcium)</option>
+                                    <option value="Coquelets">Coquelets (engraissement)</option>
+                                    <option value="Bovins">Bovins (Zébu / Métisse)</option>
+                                    <option value="Ovins">Ovins (Mouton Mossi / Bali-Bali)</option>
+                                    <option value="Caprins">Caprins (Chèvre du Sahel)</option>
+                                    <option value="Porcins">Porcins</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold mb-1 text-green-950">Phase de cycle</label>
+                                <select id="nut-phase" class="w-full rounded-xl border border-green-200 bg-white px-3 py-2 text-sm">
+                                    <option value="Démarrage">Démarrage / Jeunes</option>
+                                    <option value="Croissance">Croissance</option>
+                                    <option value="Engraissement">Engraissement / Finition</option>
+                                    <option value="Reproduction">Reproduction / Ponte</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold mb-1 text-green-950">Effectif (têtes)</label>
+                                <input id="nut-count" type="number" min="1" value="100" required class="w-full rounded-xl border border-green-200 bg-white px-3 py-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold mb-1 text-green-950">Poids moyen (kg)</label>
+                                <input id="nut-weight" type="number" min="0.1" step="0.1" value="1.5" required class="w-full rounded-xl border border-green-200 bg-white px-3 py-2 text-sm">
+                            </div>
+
+                            <!-- Facteurs de correction réalistes -->
+                            <div class="sm:col-span-2 grid grid-cols-3 gap-2 pt-1 border-t border-green-200">
+                                <div>
+                                    <label class="block text-[11px] font-bold text-green-900 mb-1">Gaspillage (%)</label>
+                                    <input id="nut-waste" type="number" min="0" max="30" value="3" class="w-full rounded-xl border border-green-200 bg-white px-2.5 py-1.5 text-xs font-bold">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-green-900 mb-1">Chaleur (%)</label>
+                                    <input id="nut-heat" type="number" min="-20" max="20" value="5" class="w-full rounded-xl border border-green-200 bg-white px-2.5 py-1.5 text-xs font-bold">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-green-900 mb-1">Mortalité (%)</label>
+                                    <input id="nut-mort" type="number" min="0" max="30" value="2" class="w-full rounded-xl border border-green-200 bg-white px-2.5 py-1.5 text-xs font-bold">
+                                </div>
+                            </div>
+
+                            <div class="sm:col-span-2 flex justify-end">
+                                <button type="submit" class="px-5 py-2.5 rounded-xl bg-green-600 hover:bg-green-700 text-white text-xs font-black">
+                                    Calculer la ration ajustée
+                                </button>
+                            </div>
+                        </form>
+
+                        <div id="nutrition-result-card" class="rounded-2xl bg-green-950 text-white p-5 flex flex-col justify-between space-y-3">
+                            <div>
+                                <span class="text-[11px] font-black uppercase text-green-300">Ration journalière corrigée</span>
+                                <p id="nut-feed-kg" class="text-3xl font-black mt-1">0.0 kg / j</p>
+                                <p id="nut-water-l" class="text-xs text-green-100 mt-1">Eau : 0.0 L / j • Protéine cible : 0%</p>
+                                <p id="nut-factor-summary" class="text-[11px] text-green-300 mt-1.5">Corrections : gaspillage, chaleur &amp; mortalité inclus.</p>
+                            </div>
+                            <p id="nut-advice" class="text-xs text-emerald-200">Sélectionnez un profil calibré (ex. poulets de chair, pondeuses, coquelets) pour estimer la ration jour par jour.</p>
+                        </div>
+                    </div>
+
+                    <div id="nutrition-history" class="space-y-2">
+                        <h4 class="text-xs font-black uppercase text-green-800">Historique des rations</h4>
+                        <div id="nutrition-history-list" class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. DIAGNOSTIC (BLEU — Santé, médicaments & photo) -->
+            <div id="view-health" class="tab-view hidden bg-white rounded-3xl overflow-hidden border border-blue-200 shadow-sm">
+                <div class="h-2 bg-blue-600"></div>
+                <div class="p-6 space-y-5">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-blue-700"><i class="fa-solid fa-stethoscope"></i> Santé &amp; Médicaments</span>
+                        <h3 class="text-lg font-black text-slate-900">Diagnostic</h3>
+                    </div>
+
+                    <!-- 1. Bandeau rigueur vétérinaire & responsabilité juridique -->
+                    <div class="rounded-2xl border-2 border-rose-400 bg-rose-50 p-4 flex items-start gap-3">
+                        <i class="fa-solid fa-scale-balanced text-rose-600 text-lg mt-0.5 shrink-0"></i>
+                        <div class="text-xs text-rose-950 space-y-1">
+                            <p class="font-black">Aide à la décision, pas une ordonnance</p>
+                            <p>Le diagnostic par photo ou vidéo ne remplace <strong>jamais</strong> l'examen d'un vétérinaire agréé. En cas de <strong>mortalité anormale</strong> ou de symptômes sévères, isolez le lot et demandez une confirmation vétérinaire immédiate.</p>
+                        </div>
+                    </div>
+
+                    <!-- Rappel usage raisonné des antibiotiques -->
+                    <div class="rounded-2xl border border-blue-300 bg-blue-50/80 p-3.5 flex items-start gap-3">
+                        <i class="fa-solid fa-prescription-bottle-medical text-blue-700 text-base mt-0.5 shrink-0"></i>
+                        <div class="text-xs text-blue-950 space-y-0.5">
+                            <p class="font-black">Usage raisonné des antibiotiques &amp; temps d'attente</p>
+                            <p>Évitez l'automédication. Respectez strictement les <strong>temps d'attente</strong> inscrits sur la notice avant toute vente ou consommation (viande, œufs, lait).</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                        <form onsubmit="runPhotoDiagnostic(event)" class="rounded-2xl border border-blue-200 p-4 space-y-3 bg-blue-50/50">
+                            <h4 class="text-sm font-black text-blue-950">Analyse photo &amp; symptômes</h4>
+                            <input id="health-photo-input" type="file" accept="image/*" onchange="previewHealthPhoto(event)" class="w-full text-xs">
+                            <div id="health-photo-preview-wrap" class="hidden">
+                                <img id="health-photo-preview" src="" alt="Aperçu animal" onerror="this.src='https://placehold.co/600x260/dbeafe/1e40af?text=Apercu+Indisponible'" class="w-full h-44 object-cover rounded-xl border border-blue-200">
+                            </div>
+                            <select id="health-symptom" class="w-full rounded-xl border border-blue-200 bg-white px-3 py-2 text-sm">
+                                <option value="Abattement / Perte d'appétit">Abattement / Perte d'appétit</option>
+                                <option value="Toux / Détresse respiratoire">Toux / Détresse respiratoire</option>
+                                <option value="Diarrhée / Déshydratation">Diarrhée / Déshydratation</option>
+                                <option value="Lésions cutanées / Parasites">Lésions cutanées / Parasites</option>
+                            </select>
+                            <input id="health-med" type="text" placeholder="Traitement / vaccin administré (optionnel)" class="w-full rounded-xl border border-blue-200 bg-white px-3 py-2 text-sm">
+                            <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black">
+                                Enregistrer le diagnostic
+                            </button>
+                            <div id="health-diagnostic-result" class="text-xs font-semibold text-blue-950 bg-white rounded-xl p-3 border border-blue-200">
+                                Aucun diagnostic effectué.
+                            </div>
+                        </form>
+
+                        <div class="rounded-2xl border border-blue-200 bg-white p-4 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <h4 class="text-sm font-black text-blue-950">Journal sanitaire &amp; traitements</h4>
+                                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800">Suivi bleu</span>
+                            </div>
+                            <div id="health-logs-list" class="space-y-2 max-h-72 overflow-y-auto text-xs"></div>
+                        </div>
+                    </div>
+
+                    <!-- Catalogue local évolutif (pharmacies / fournisseurs + rupture de stock) -->
+                    <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h4 class="text-sm font-black text-slate-900">Catalogue local évolutif — Pharmacies vétérinaires &amp; Fournisseurs</h4>
+                                <p class="text-[11px] text-slate-500">Signalez en direct les ruptures de stock pour informer la communauté d'éleveurs.</p>
+                            </div>
+                        </div>
+                        <form onsubmit="addPharmacyProduct(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                            <input id="pharm-product" type="text" required placeholder="Produit (ex: Vaccin Newcastle)" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs">
+                            <input id="pharm-supplier" type="text" required placeholder="Pharmacie / Zone" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs">
+                            <input id="pharm-wait" type="text" placeholder="Temps d'attente (ex: 7 j)" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs">
+                            <button type="submit" class="rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-black px-3 py-2">+ Ajouter au catalogue</button>
+                        </form>
+                        <div id="pharmacy-catalog-list" class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6. AMBIANCE (AMBRE/ORANGE — Chaleur, humidité & SOURCE DE MESURE) -->
+            <div id="view-ambiance" class="tab-view hidden bg-white rounded-3xl overflow-hidden border border-amber-200 shadow-sm">
+                <div class="h-2 bg-amber-500"></div>
+                <div class="p-6 space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <span class="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-amber-700"><i class="fa-solid fa-temperature-half"></i> Chaleur &amp; Humidité</span>
+                            <h3 class="text-lg font-black text-slate-900">Ambiance</h3>
+                        </div>
+                        <span id="ambiance-source-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-amber-100 text-amber-900 border border-amber-300">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                            <span id="ambiance-source-badge-text">Estimation téléphone (fiabilité limitée)</span>
+                        </span>
+                    </div>
+
+                    <!-- Avertissement limite technique -->
+                    <div id="ambiance-warning-banner" class="rounded-2xl border-2 border-amber-400 bg-amber-50 p-4 flex items-start gap-3">
+                        <i class="fa-solid fa-triangle-exclamation text-amber-600 text-lg mt-0.5 shrink-0"></i>
+                        <div class="text-xs text-amber-950 space-y-1">
+                            <p class="font-black" id="ambiance-warning-title">Avertissement : fiabilité limitée sans capteur externe</p>
+                            <p id="ambiance-warning-text">Un téléphone seul ne mesure pas de façon fiable l'humidité et la température ambiantes d'un bâtiment d'élevage sans capteur externe (Bluetooth/IoT) ou station proche. Utilisez un capteur dédié pour un pilotage précis.</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                        <form onsubmit="logAmbianceReading(event)" class="rounded-2xl border border-amber-200 bg-amber-50/40 p-4 space-y-3">
+                            <div>
+                                <label class="block text-xs font-black mb-1 text-amber-950">Source de mesure *</label>
+                                <select id="amb-source" onchange="updateAmbianceSourceUI()" class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2.5 text-sm font-bold">
+                                    <option value="Estimation téléphone / Saisie manuelle">Estimation téléphone / Saisie manuelle (fiabilité limitée)</option>
+                                    <option value="Station météo proche">Station météo proche (fiabilité moyenne — extérieur)</option>
+                                    <option value="Capteur Bluetooth/IoT">Capteur Bluetooth/IoT (fiabilité élevée — bâtiment)</option>
+                                </select>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold mb-1 text-amber-950">Température (°C)</label>
+                                    <input id="amb-temp" type="number" step="0.5" value="37" required class="w-full rounded-xl border border-amber-200 bg-white px-3 py-2 text-sm font-bold">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold mb-1 text-amber-950">Humidité (%)</label>
+                                    <input id="amb-humidity" type="number" min="0" max="100" value="42" required class="w-full rounded-xl border border-amber-200 bg-white px-3 py-2 text-sm font-bold">
+                                </div>
+                            </div>
+                            <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-black">
+                                Enregistrer le relevé d'ambiance
+                            </button>
+                        </form>
+
+                        <div class="rounded-2xl border border-amber-200 bg-white p-4 space-y-3 flex flex-col justify-between">
+                            <div class="space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <h4 class="text-sm font-black text-amber-950">Zone : <span id="climate-zone">Centre (Ouagadougou)</span></h4>
+                                    <span id="climate-temp" class="px-2.5 py-1 rounded-full bg-amber-500 text-white text-xs font-black">37°C / 42%</span>
+                                </div>
+                                <p id="climate-message" class="text-xs text-slate-700 leading-relaxed">
+                                    Stress thermique modéré : assurez eau fraîche à volonté, ombrage renforcé et ventilation.
+                                </p>
+                            </div>
+                            <div id="ambiance-logs-list" class="space-y-2 max-h-48 overflow-y-auto text-xs"></div>
+                        </div>
+                    </div>
+
+                    <!-- Carte boîtier IoT connecté optionnel -->
+                    <div class="rounded-2xl border-2 border-slate-200 bg-slate-900 text-white p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+                        <div class="flex items-start gap-3.5 max-w-2xl">
+                            <div class="w-12 h-12 shrink-0 rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-microchip"></i>
+                            </div>
+                            <div class="space-y-1">
+                                <span class="text-[10px] font-black uppercase tracking-wider text-amber-300">Option matériel • Alternative au smartphone seul</span>
+                                <h4 class="text-sm sm:text-base font-black">Boîtier connecté AgroVielle — Température / Humidité</h4>
+                                <p class="text-xs text-slate-300">Un capteur externe Bluetooth/IoT placé dans le bâtiment garantit des relevés fiables 24h/24, même lorsque votre téléphone n'a pas de sonde dédiée.</p>
+                            </div>
+                        </div>
+                        <button type="button" onclick="selectIoTSensorPreset()" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black shrink-0">
+                            Simuler / Choisir Capteur IoT
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 7. COMMANDES -->
+            <div id="view-orders" class="tab-view hidden bg-white rounded-3xl overflow-hidden border border-orange-200 shadow-sm">
+                <div class="h-2 bg-orange-600"></div>
+                <div class="p-6 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-lg font-black text-slate-900">Commandes</h3>
+                            <p class="text-xs text-slate-500">Validez ou marquez comme livrées les commandes clients.</p>
+                        </div>
+                        <span class="px-3 py-1 rounded-full bg-orange-100 text-orange-900 text-xs font-black">Total : <span id="orders-count">0</span></span>
+                    </div>
+                    <div id="breeder-orders-list" class="space-y-3 text-xs"></div>
+                </div>
+            </div>
+
+            <!-- 8. VENTE -->
+            <div id="view-marketplace" class="tab-view hidden bg-white rounded-3xl overflow-hidden border border-fuchsia-200 shadow-sm">
+                <div class="h-2 bg-fuchsia-600"></div>
+                <div class="p-6 space-y-5">
+                    <div>
+                        <h3 class="text-lg font-black text-slate-900">Vente</h3>
+                        <p class="text-xs text-slate-500">Publiez vos lots (Vivant / Mort) visibles dans l'Espace Client.</p>
+                    </div>
+
+                    <form onsubmit="publishListing(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 bg-fuchsia-50/40 p-4 rounded-2xl border border-fuchsia-200">
+                        <input id="list-title" type="text" required placeholder="Titre (ex: Bélier Mossi 42kg)" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm">
+                        <select id="list-species" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm">
+                            <option value="Bovins">Bovins</option>
+                            <option value="Ovins">Ovins</option>
+                            <option value="Caprins">Caprins</option>
+                            <option value="Volailles">Volailles</option>
+                            <option value="Porcins">Porcins</option>
+                        </select>
+                        <select id="list-state" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm">
+                            <option value="Vivant">Vivant</option>
+                            <option value="Mort">Mort (Carcasse / Viande)</option>
+                        </select>
+                        <input id="list-price" type="number" min="100" required placeholder="Prix (FCFA)" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm">
+                        <button type="submit" class="rounded-xl bg-fuchsia-600 hover:bg-fuchsia-700 text-white text-sm font-black px-4 py-2">
+                            Publier
+                        </button>
+                        <input id="list-photo-url" type="url" placeholder="URL photo (optionnel)" class="sm:col-span-2 lg:col-span-3 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm">
+                        <input id="list-notes" type="text" placeholder="Détails (poids, lieu)" class="sm:col-span-2 lg:col-span-2 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm">
+                    </form>
+
+                    <div id="breeder-listings-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ESPACE CLIENT (MARKETPLACE) -->
+        <section id="client-portal" class="hidden space-y-5">
+            <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-xl font-black text-slate-900" data-i18n="client_title">Marketplace AgroVielle — Vivant &amp; Mort</h2>
+                    <p class="text-xs text-slate-500" data-i18n="client_sub">Commandez directement auprès des éleveurs du Burkina Faso.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <select id="client-filter-state" onchange="renderClientMarketplace()" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold">
+                        <option value="ALL">Tous les états</option>
+                        <option value="Vivant">Vivant</option>
+                        <option value="Mort">Mort (Carcasse / Viande)</option>
+                    </select>
+                    <select id="client-filter-species" onchange="renderClientMarketplace()" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold">
+                        <option value="ALL">Toutes espèces</option>
+                        <option value="Bovins">Bovins</option>
+                        <option value="Ovins">Ovins</option>
+                        <option value="Caprins">Caprins</option>
+                        <option value="Volailles">Volailles</option>
+                        <option value="Porcins">Porcins</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="client-listings-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+            <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-3">
+                <h3 class="text-sm font-black text-slate-900">Mes commandes récentes</h3>
+                <div id="client-orders-list" class="space-y-2 text-xs"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODALE REÇU IMPRIMABLE -->
+    <div id="receipt-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 p-4 flex items-center justify-center">
+        <div id="receipt-printable-card" class="bg-white w-full max-w-lg rounded-3xl p-6 shadow-2xl border border-slate-200 space-y-4">
+            <div class="flex items-start justify-between border-b border-slate-200 pb-3">
+                <div class="flex items-center gap-3">
+                    <img id="brand-logo-receipt" src="watermarked_img_16714421912758380412.jpg" alt="Logo AgroVielle" onerror="handleBrandLogoError(this)" class="h-14 w-auto max-w-[160px] object-contain rounded-xl shrink-0">
+                    <div>
+                        <h3 class="text-lg font-black leading-tight"><span class="text-[#065f46]">Agro</span><span class="text-[#ea580c]">Vielle</span> <span class="text-slate-900">— Reçu Officiel</span></h3>
+                        <p class="text-[11px] font-bold text-[#0f2942]">Santé, Suivi &amp; Rations</p>
+                        <p id="receipt-meta" class="text-xs text-slate-500">Réf. —</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeReceiptModal()" class="no-print text-slate-400 hover:text-slate-800"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div id="receipt-body" class="space-y-2 text-xs text-slate-700"></div>
+            <div class="flex items-center justify-end gap-2 pt-2 no-print">
+                <button type="button" onclick="closeReceiptModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs">Fermer</button>
+                <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-black text-xs flex items-center gap-1.5">
+                    <i class="fa-solid fa-print"></i>
+                    <span>Imprimer</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-slate-900 text-slate-300 border-t border-slate-800 py-4 px-4 text-center text-[11px] no-print">
+        <p class="max-w-4xl mx-auto">
+            <strong class="text-white">AgroVielle</strong> — Protection de la marque : vérifiez la disponibilité du nom de domaine, des comptes sociaux et envisagez un dépôt de marque auprès de l'<strong>OAPI</strong> avant tout lancement public.
+        </p>
+    </footer>
+
+    <script>
+        const STORAGE_KEY = 'agrovielle_bf_state_v1';
+        const DEFAULT_LOGO_SRC = 'watermarked_img_16714421912758380412.jpg';
+        const FALLBACK_LOGO_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23ffffff'/%3E%3Cpath d='M36 6 A26 26 0 0 1 56 44' fill='none' stroke='%230f2942' stroke-width='5.5' stroke-linecap='round'/%3E%3Cpath d='M26 57 A26 26 0 0 1 9 20' fill='none' stroke='%2315803d' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M14 44.2 v5.6 M11.2 47 h5.6' stroke='%2316a34a' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E";
+
+        const I18N = {
+            fr: {
+                header_sub: 'Burkina Faso • Multi-Espèces',
+                switch_to_client: 'Espace Client',
+                switch_to_breeder: 'Espace Éleveur',
+                notif_title: 'Notifications instantanées',
+                notif_read: 'Tout lire',
+                gate_badge: 'AgroVielle • Burkina Faso',
+                gate_title: 'Choisissez votre espace',
+                gate_desc: 'Pilotez votre élevage avec des modules codés par couleur : Effectifs (indigo), Rations (vert vif), Diagnostic (bleu), Ambiance (ambre/orange) avec traçabilité de la source de mesure.',
+                gate_breeder_tag: 'Essai 3j unique / Forfait',
+                gate_breeder_title: 'Espace Éleveur',
+                gate_breeder_desc: 'Identité, essai gratuit 3 jours non renouvelable ou forfaits renouvelables vers +22664296581, Effectifs, Rations, Diagnostic, Ambiance, Commandes et Vente.',
+                gate_client_tag: 'Accès direct',
+                gate_client_title: 'Espace Client (Marketplace)',
+                gate_client_desc: 'Parcourez les annonces directes AgroVielle avec photo et le catalogue Vivant / Mort, filtrez et commandez instantanément.',
+                btn_review: 'Réviser',
+                export_csv: 'Export CSV',
+                export_json: 'Export JSON',
+                receipt_btn: 'Reçu imprimable',
+                tab_identity: 'Identité',
+                tab_subscription: 'Forfait',
+                tab_stock: 'Effectifs',
+                tab_nutrition: 'Rations',
+                tab_health: 'Diagnostic',
+                tab_ambiance: 'Ambiance',
+                tab_orders: 'Commandes',
+                tab_marketplace: 'Vente',
+                client_title: 'Marketplace AgroVielle — Vivant & Mort',
+                client_sub: 'Commandez directement auprès des éleveurs du Burkina Faso.'
+            },
+            en: {
+                header_sub: 'Burkina Faso • Multi-Species',
+                switch_to_client: 'Client Portal',
+                switch_to_breeder: 'Breeder Portal',
+                notif_title: 'Instant notifications',
+                notif_read: 'Mark all read',
+                gate_badge: 'AgroVielle • Burkina Faso',
+                gate_title: 'Choose your workspace',
+                gate_desc: 'Manage your farm with color-coded tabs: Flocks (indigo), Rations (vivid green), Diagnostic (blue), Climate (amber/orange) with measurement source tracking.',
+                gate_breeder_tag: 'One-time 3d trial / Plan',
+                gate_breeder_title: 'Breeder Portal',
+                gate_breeder_desc: 'Identity, non-renewable 3-day trial or renewable plans to +22664296581, Flocks, Rations, Diagnostic, Climate, Orders, and Sales.',
+                gate_client_tag: 'Direct access',
+                gate_client_title: 'Client Portal (Marketplace)',
+                gate_client_desc: 'Browse AgroVielle direct listings with photos and Live / Deceased catalog, filter and order instantly.',
+                btn_review: 'Review',
+                export_csv: 'Export CSV',
+                export_json: 'Export JSON',
+                receipt_btn: 'Printable receipt',
+                tab_identity: 'Identity',
+                tab_subscription: 'Plan',
+                tab_stock: 'Flocks',
+                tab_nutrition: 'Rations',
+                tab_health: 'Diagnostic',
+                tab_ambiance: 'Climate',
+                tab_orders: 'Orders',
+                tab_marketplace: 'Sales',
+                client_title: 'AgroVielle Marketplace — Live & Deceased',
+                client_sub: 'Order directly from Burkina Faso breeders.'
+            },
+            ar: {
+                header_sub: 'بوركينا فاسو • متعدد الأنواع',
+                switch_to_client: 'فضاء العميل',
+                switch_to_breeder: 'فضاء المربي',
+                notif_title: 'إشعارات فورية',
+                notif_read: 'قراءة الكل',
+                gate_badge: 'AgroVielle • بوركينا فاسو',
+                gate_title: 'اختر فضاء العمل',
+                gate_desc: 'أدر مزرعتك بألوان واضحة: القطيع (نيلي)، الأعلاف (أخضر زاهي)، التشخيص (أزرق)، المناخ (كهرماني) مع مصدر القياس.',
+                gate_breeder_tag: 'تجربة 3 أيام / اشتراك',
+                gate_breeder_title: 'فضاء المربي',
+                gate_breeder_desc: 'الهوية، تجربة 3 أيام غير قابلة للتجديد أو اشتراكات إلى +22664296581، القطيع، الأعلاف، التشخيص، المناخ، الطلبات والبيع.',
+                gate_client_tag: 'دخول مباشر',
+                gate_client_title: 'فضاء العميل (السوق)',
+                gate_client_desc: 'تصفح عروض AgroVielle المباشرة مع الصور وقائمة الحي والمتوفى واطلب فوراً.',
+                btn_review: 'مراجعة',
+                export_csv: 'تصدير CSV',
+                export_json: 'تصدير JSON',
+                receipt_btn: 'إيصال للطباعة',
+                tab_identity: 'الهوية',
+                tab_subscription: 'الاشتراك',
+                tab_stock: 'القطيع',
+                tab_nutrition: 'الأعلاف',
+                tab_health: 'التشخيص',
+                tab_ambiance: 'المناخ',
+                tab_orders: 'الطلبات',
+                tab_marketplace: 'البيع',
+                client_title: 'سوق AgroVielle — حي ومتوفى',
+                client_sub: 'اطلب مباشرة من مربي بوركينا فاسو.'
+            }
+        };
+
+        const TAB_ACTIVE_RING = {
+            identity: ['ring-2', 'ring-slate-900'],
+            subscription: ['ring-2', 'ring-amber-600'],
+            stock: ['ring-2', 'ring-indigo-600', 'bg-indigo-600', 'text-white', 'border-indigo-600'],
+            nutrition: ['ring-2', 'ring-green-600', 'bg-green-600', 'text-white', 'border-green-600'],
+            health: ['ring-2', 'ring-blue-600', 'bg-blue-600', 'text-white', 'border-blue-600'],
+            ambiance: ['ring-2', 'ring-amber-500', 'bg-amber-500', 'text-slate-950', 'border-amber-500'],
+            orders: ['ring-2', 'ring-orange-600', 'bg-orange-600', 'text-white', 'border-orange-600'],
+            marketplace: ['ring-2', 'ring-fuchsia-600', 'bg-fuchsia-600', 'text-white', 'border-fuchsia-600']
+        };
+
+        const DEFAULT_STATE = {
+            lang: 'fr',
+            role: null,
+            activeTab: 'identity',
+            identity: null,
+            trialUsed: false,
+            subscription: null,
+            subscriptionHistory: [],
+            selectedPlan: { name: 'Mensuel', price: 5000, days: 30 },
+            stock: [
+                { id: 'STK-1', species: 'Bovins (Zébu)', category: 'Animaux', qty: 12, deadCount: 0, unitPrice: 280000, arrivalDate: '2026-12-10' },
+                { id: 'STK-2', species: 'Tourteau de coton', category: 'Alimentation', qty: 25, deadCount: 0, unitPrice: 8500, arrivalDate: '2026-12-18' }
+            ],
+            rapidArrivalCount: 0,
+            mortalityLogs: [],
+            pharmacyCatalog: [
+                { id: 'PH-1', product: 'Vaccin Newcastle (volaille)', supplier: 'Pharmacie Vétérinaire Centre (Ouaga)', waitTime: '0 j', outOfStock: false },
+                { id: 'PH-2', product: 'Oxytétracycline injectable', supplier: 'AgroVet Bobo-Dioulasso', waitTime: '14 j viande / 7 j lait', outOfStock: false },
+                { id: 'PH-3', product: 'Anticoccidien oral', supplier: 'Dépôt Vétérinaire Ziniaré', waitTime: '5 j', outOfStock: true }
+            ],
+            nutritionLogs: [],
+            healthLogs: [],
+            ambianceLogs: [
+                { id: 'AMB-1', temp: 37, humidity: 42, source: 'Station météo proche', date: '29/12/2026 06:40' }
+            ],
+            listings: [
+                { id: 'LST-1', title: 'Bélier Mossi 44 kg', species: 'Ovins', state: 'Vivant', price: 95000, photoUrl: 'https://placehold.co/600x360/ecfdf5/065f46?text=Belier+Mossi+Vivant', notes: 'Vacciné, Ouagadougou', breederPhone: '+22664296581' },
+                { id: 'LST-2', title: 'Poulets de chair (Lot 10)', species: 'Volailles', state: 'Vivant', price: 32000, photoUrl: 'https://placehold.co/600x360/fffbeb/92400e?text=Poulets+Vivants', notes: '45 jours, Bobo-Dioulasso', breederPhone: '+22664296581' },
+                { id: 'LST-3', title: 'Carcasse Caprin certifiée', species: 'Caprins', state: 'Mort', price: 54000, photoUrl: 'https://placehold.co/600x360/fef2f2/991b1b?text=Carcasse+Certifiee', notes: 'Chaîne du froid respectée', breederPhone: '+22664296581' }
+            ],
+            orders: [],
+            notifications: [
+                { id: 'N-1', text: 'Bienvenue sur AgroVielle. Complétez Identité puis Forfait pour débloquer votre espace.', read: false, time: 'Maintenant' }
+            ]
+        };
+
+        let state = loadState();
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return structuredClone(DEFAULT_STATE);
+                const parsed = JSON.parse(raw);
+                return { ...structuredClone(DEFAULT_STATE), ...parsed };
+            } catch (e) {
+                console.error('Erreur chargement état:', e);
+                return structuredClone(DEFAULT_STATE);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.error('Erreur sauvegarde état:', e);
+            }
+        }
+
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-text').textContent = msg;
+            box.classList.remove('hidden');
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => box.classList.add('hidden'), 3200);
+        }
+
+        function pushNotification(text) {
+            state.notifications.unshift({
+                id: 'N-' + Date.now(),
+                text,
+                read: false,
+                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            });
+            saveState();
+            renderNotifications();
+        }
+
+        function renderNotifications() {
+            const unread = state.notifications.filter(n => !n.read).length;
+            const badge = document.getElementById('notif-badge');
+            badge.textContent = unread;
+            badge.classList.toggle('hidden', unread === 0);
+
+            const list = document.getElementById('notif-list');
+            if (!state.notifications.length) {
+                list.innerHTML = '<p class="text-slate-400">Aucune notification.</p>';
+                return;
+            }
+            list.innerHTML = state.notifications.map(n => `
+                <div class="p-2.5 rounded-xl ${n.read ? 'bg-slate-50 text-slate-500' : 'bg-emerald-50 text-slate-900 font-semibold'}">
+                    <p>${escapeHtml(n.text)}</p>
+                    <span class="text-[10px] text-slate-400">${escapeHtml(n.time)}</span>
+                </div>
+            `).join('');
+        }
+
+        function toggleNotifDrawer() {
+            document.getElementById('notif-drawer').classList.toggle('hidden');
+        }
+
+        function markAllNotifsRead() {
+            state.notifications.forEach(n => n.read = true);
+            saveState();
+            renderNotifications();
+        }
+
+        function setLanguage(lang) {
+            state.lang = I18N[lang] ? lang : 'fr';
+            document.documentElement.lang = state.lang;
+            document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                const active = btn.dataset.lang === state.lang;
+                btn.className = active
+                    ? 'lang-btn px-2.5 py-1 rounded-lg text-xs font-extrabold bg-amber-400 text-emerald-950'
+                    : 'lang-btn px-2.5 py-1 rounded-lg text-xs font-extrabold text-emerald-100 hover:bg-emerald-800';
+            });
+
+            const dict = I18N[state.lang];
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.dataset.i18n;
+                if (dict[key]) el.textContent = dict[key];
+            });
+            updateRoleSwitchLabel();
+            saveState();
+        }
+
+        function updateRoleSwitchLabel() {
+            const label = document.getElementById('role-switch-label');
+            const dict = I18N[state.lang] || I18N.fr;
+            label.textContent = state.role === 'breeder' ? dict.switch_to_client : dict.switch_to_breeder;
+        }
+
+        function toggleRoleSwitch() {
+            enterRole(state.role === 'breeder' ? 'client' : 'breeder');
+        }
+
+        function enterRole(role) {
+            state.role = role;
+            document.getElementById('role-gate').classList.add('hidden');
+            document.getElementById('breeder-portal').classList.toggle('hidden', role !== 'breeder');
+            document.getElementById('client-portal').classList.toggle('hidden', role !== 'client');
+            updateRoleSwitchLabel();
+            if (role === 'breeder') {
+                syncBreederUI();
+                switchTab(hasActiveAccess() ? state.activeTab : (state.identity ? 'subscription' : 'identity'));
+            } else {
+                renderClientMarketplace();
+                renderClientOrders();
+            }
+            saveState();
+        }
+
+        function hasActiveAccess() {
+            if (!state.subscription) return false;
+            return Date.now() < new Date(state.subscription.expiresAt).getTime();
+        }
+
+        function syncBreederUI() {
+            const pill = document.getElementById('access-status-pill');
+            const summary = document.getElementById('farm-identity-summary');
+            const detail = document.getElementById('access-detail-text');
+            const reviewBtn = document.getElementById('onboarding-review-btn');
+            const trialBadge = document.getElementById('trial-usage-badge');
+            const btnTrial = document.getElementById('btn-start-trial');
+
+            if (state.identity) {
+                summary.textContent = `${state.identity.farm} — ${state.identity.name} (${state.identity.region})`;
+                document.getElementById('id-name').value = state.identity.name || '';
+                document.getElementById('id-farm').value = state.identity.farm || '';
+                document.getElementById('id-phone').value = state.identity.phone || '';
+                document.getElementById('id-region').value = state.identity.region || 'Centre (Ouagadougou)';
+                document.getElementById('id-species').value = state.identity.species || '';
+                document.getElementById('id-ifu').value = state.identity.ifu || '';
+                document.getElementById('climate-zone').textContent = state.identity.region;
+            } else {
+                summary.textContent = 'Identité non enregistrée';
+            }
+
+            const active = hasActiveAccess();
+            if (active) {
+                const expDate = new Date(state.subscription.expiresAt).toLocaleDateString('fr-FR');
+                pill.className = 'px-3 py-1 rounded-full text-xs font-black bg-emerald-100 text-emerald-900';
+                pill.textContent = `Accès actif (${state.subscription.plan})`;
+                detail.textContent = `Valable jusqu'au ${expDate}. Tous les modules AgroVielle sont débloqués.`;
+                reviewBtn.classList.remove('hidden');
+            } else {
+                pill.className = 'px-3 py-1 rounded-full text-xs font-black bg-rose-100 text-rose-800';
+                pill.textContent = 'Accès verrouillé';
+                detail.textContent = 'Complétez Identité puis Forfait (essai 3j unique ou abonnement vers +22664296581).';
+                reviewBtn.classList.add('hidden');
+            }
+
+            trialBadge.textContent = state.trialUsed ? 'Essai 3j : Utilisé (non renouvelable)' : 'Essai 3j : Disponible';
+            btnTrial.disabled = Boolean(state.trialUsed);
+            btnTrial.classList.toggle('opacity-50', Boolean(state.trialUsed));
+            btnTrial.classList.toggle('cursor-not-allowed', Boolean(state.trialUsed));
+
+            document.querySelectorAll('#breeder-tabs-nav .tab-btn').forEach(btn => {
+                const isOnboarding = btn.dataset.onboarding === 'true';
+                const disabled = !isOnboarding && !active;
+                btn.disabled = disabled;
+                btn.classList.toggle('opacity-45', disabled);
+                btn.classList.toggle('cursor-not-allowed', disabled);
+            });
+
+            renderSubscriptionHistory();
+            renderStock();
+            renderNutritionLogs();
+            renderHealthLogs();
+            renderPharmacyCatalog();
+            renderAmbianceLogs();
+            updateAmbianceSourceUI();
+            renderBreederOrders();
+            renderBreederListings();
+            updateOfflineSyncBadge();
+        }
+
+        function openOnboardingReview() {
+            switchTab('identity');
+        }
+
+        function switchTab(tab) {
+            const isOnboarding = tab === 'identity' || tab === 'subscription';
+            if (!isOnboarding && !hasActiveAccess()) {
+                showToast('Activez l’essai 3 jours ou un forfait pour accéder à cet onglet.');
+                return;
+            }
+            state.activeTab = tab;
+            document.querySelectorAll('.tab-view').forEach(v => v.classList.add('hidden'));
+            const target = document.getElementById('view-' + tab);
+            if (target) target.classList.remove('hidden');
+
+            document.querySelectorAll('#breeder-tabs-nav .tab-btn').forEach(btn => {
+                const t = btn.dataset.tab;
+                Object.values(TAB_ACTIVE_RING).flat().forEach(cls => btn.classList.remove(cls));
+                if (t === tab && TAB_ACTIVE_RING[t]) {
+                    TAB_ACTIVE_RING[t].forEach(cls => btn.classList.add(cls));
+                }
+            });
+            saveState();
+        }
+
+        function saveIdentity(e) {
+            e.preventDefault();
+            state.identity = {
+                name: document.getElementById('id-name').value.trim(),
+                farm: document.getElementById('id-farm').value.trim(),
+                phone: document.getElementById('id-phone').value.trim(),
+                region: document.getElementById('id-region').value,
+                species: document.getElementById('id-species').value.trim() || 'Multi-espèces',
+                ifu: document.getElementById('id-ifu').value.trim() || '00'
+            };
+            saveState();
+            syncBreederUI();
+            pushNotification(`Identité AgroVielle enregistrée : ${state.identity.farm}.`);
+            showToast('Identité enregistrée. Passez au Forfait.');
+            switchTab('subscription');
+        }
+
+        function resetIdentityFields() {
+            ['id-name', 'id-farm', 'id-ifu'].forEach(id => document.getElementById(id).value = '00');
+            document.getElementById('id-phone').value = '+22600000000';
+            document.getElementById('id-species').value = '00';
+        }
+
+        function applyZeroZeroPrefill() {
+            resetIdentityFields();
+            document.getElementById('pay-ref').value = 'TX-00';
+            showToast('Pré-remplissage 00 appliqué.');
+        }
+
+        function activateTrial() {
+            if (!state.identity) {
+                showToast('Enregistrez d’abord votre identité.');
+                switchTab('identity');
+                return;
+            }
+            if (state.trialUsed) {
+                showToast('L’essai gratuit de 3 jours est à usage unique.');
+                return;
+            }
+            const now = Date.now();
+            const expiresAt = new Date(now + 3 * 24 * 60 * 60 * 1000).toISOString();
+            state.trialUsed = true;
+            state.subscription = { plan: 'Essai 3 jours', amount: 0, ref: 'TRIAL-3J', activatedAt: new Date(now).toISOString(), expiresAt };
+            state.subscriptionHistory.unshift({ ...state.subscription });
+            saveState();
+            syncBreederUI();
+            pushNotification('Essai gratuit 3 jours activé sur AgroVielle.');
+            showToast('Essai 3 jours activé !');
+            switchTab('stock');
+        }
+
+        function selectPlan(name, price, days) {
+            state.selectedPlan = { name, price, days };
+            document.getElementById('pay-plan-name').value = `${name} (${price.toLocaleString('fr-FR')} FCFA)`;
+            saveState();
+        }
+
+        function confirmSubscriptionPayment(e) {
+            e.preventDefault();
+            if (!state.identity) {
+                showToast('Enregistrez d’abord votre identité.');
+                switchTab('identity');
+                return;
+            }
+            const ref = document.getElementById('pay-ref').value.trim();
+            const operator = document.getElementById('pay-operator').value;
+            const plan = state.selectedPlan || { name: 'Mensuel', price: 5000, days: 30 };
+            const now = Date.now();
+            const baseTime = hasActiveAccess() ? Math.max(now, new Date(state.subscription.expiresAt).getTime()) : now;
+            const expiresAt = new Date(baseTime + plan.days * 24 * 60 * 60 * 1000).toISOString();
+
+            state.subscription = { plan: plan.name, amount: plan.price, operator, ref, activatedAt: new Date(now).toISOString(), expiresAt };
+            state.subscriptionHistory.unshift({ ...state.subscription });
+            document.getElementById('pay-ref').value = '';
+            saveState();
+            syncBreederUI();
+            pushNotification(`Forfait ${plan.name} confirmé (${ref}) vers +22664296581.`);
+            showToast(`Forfait ${plan.name} activé !`);
+            switchTab('stock');
+        }
+
+        function renderSubscriptionHistory() {
+            const el = document.getElementById('subscription-history-list');
+            if (!state.subscriptionHistory.length) {
+                el.innerHTML = '<p class="py-3 text-slate-400">Aucun forfait enregistré.</p>';
+                return;
+            }
+            el.innerHTML = state.subscriptionHistory.map(h => `
+                <div class="py-2.5 flex flex-wrap items-center justify-between gap-2">
+                    <span class="font-bold text-slate-900">${escapeHtml(h.plan)} — ${Number(h.amount || 0).toLocaleString('fr-FR')} FCFA</span>
+                    <span class="text-slate-500">Réf: ${escapeHtml(h.ref)} • Exp: ${new Date(h.expiresAt).toLocaleDateString('fr-FR')}</span>
+                </div>
+            `).join('');
+        }
+
+        function addStockItem(e) {
+            e.preventDefault();
+            const item = {
+                id: 'STK-' + Date.now(),
+                species: document.getElementById('stock-species').value.trim(),
+                category: document.getElementById('stock-category').value,
+                qty: Number(document.getElementById('stock-qty').value),
+                deadCount: 0,
+                unitPrice: Number(document.getElementById('stock-unit-price').value),
+                arrivalDate: document.getElementById('stock-arrival-date').value || new Date().toISOString().slice(0, 10)
+            };
+            state.stock.unshift(item);
+            e.target.reset();
+            saveState();
+            renderStock();
+            pushNotification(`Effectif ajouté : ${item.species} (${item.qty}).`);
+            showToast('Lot ajouté aux Effectifs.');
+        }
+
+        function adjustStockQty(id, delta) {
+            const item = state.stock.find(s => s.id === id);
+            if (!item) return;
+            item.qty = Math.max(0, item.qty + delta);
+            saveState();
+            renderStock();
+        }
+
+        function adjustDeadCount(id, delta) {
+            const item = state.stock.find(s => s.id === id);
+            if (!item) return;
+            const prevDead = item.deadCount || 0;
+            const nextDead = Math.max(0, prevDead + delta);
+            const diff = nextDead - prevDead;
+            item.deadCount = nextDead;
+            if (diff > 0 && item.category !== 'Alimentation') {
+                item.qty = Math.max(0, item.qty - diff);
+            }
+            saveState();
+            renderStock();
+        }
+
+        function deleteStockItem(id) {
+            state.stock = state.stock.filter(s => s.id !== id);
+            saveState();
+            renderStock();
+        }
+
+        function adjustRapidCount(delta) {
+            state.rapidArrivalCount = Math.max(0, (state.rapidArrivalCount || 0) + delta);
+            document.getElementById('rapid-live-count').textContent = state.rapidArrivalCount;
+        }
+
+        function addRapidBatch() {
+            adjustRapidCount(25);
+            showToast('Lot rapide de +25 têtes ajouté au compteur.');
+        }
+
+        function commitRapidArrival() {
+            const qty = state.rapidArrivalCount || 0;
+            if (qty <= 0) {
+                showToast('Utilisez les boutons +1, +5, +10 ou + Lot avant de valider.');
+                return;
+            }
+            const name = document.getElementById('rapid-lot-name').value.trim() || 'Arrivage rapide';
+            state.stock.unshift({
+                id: 'STK-' + Date.now(),
+                species: name,
+                category: 'Arrivage',
+                qty,
+                deadCount: 0,
+                unitPrice: 3500,
+                arrivalDate: new Date().toISOString().slice(0, 10)
+            });
+            state.rapidArrivalCount = 0;
+            document.getElementById('rapid-live-count').textContent = 0;
+            document.getElementById('rapid-lot-name').value = '';
+            saveState();
+            renderStock();
+            pushNotification(`Arrivage rapide validé : ${name} (${qty} têtes).`);
+            showToast(`Arrivage de ${qty} têtes enregistré.`);
+        }
+
+        function logDailyMortality() {
+            const qty = Number(document.getElementById('rapid-mortality-input').value || 0);
+            const reason = document.getElementById('rapid-mortality-reason').value.trim() || 'Non précisée';
+            if (qty <= 0) {
+                showToast('Entrez un nombre supérieur à 0.');
+                return;
+            }
+            state.mortalityLogs = state.mortalityLogs || [];
+            state.mortalityLogs.unshift({ id: 'MRT-' + Date.now(), qty, reason, date: new Date().toLocaleDateString('fr-FR') });
+            const firstAnimalBatch = state.stock.find(s => s.category !== 'Alimentation');
+            if (firstAnimalBatch) {
+                firstAnimalBatch.deadCount = (firstAnimalBatch.deadCount || 0) + qty;
+                firstAnimalBatch.qty = Math.max(0, firstAnimalBatch.qty - qty);
+            }
+            const totalAlive = state.stock.filter(s => s.category !== 'Alimentation').reduce((sum, s) => sum + s.qty, 0);
+            const alertEl = document.getElementById('mortality-alert-text');
+            if (qty >= 3 || (totalAlive > 0 && qty / totalAlive >= 0.05)) {
+                alertEl.classList.remove('hidden');
+                pushNotification(`ALERTE MORTALITÉ : ${qty} perte(s) (${reason}). Consultez un vétérinaire.`);
+            } else {
+                alertEl.classList.add('hidden');
+            }
+            document.getElementById('rapid-mortality-input').value = 0;
+            document.getElementById('rapid-mortality-reason').value = '';
+            saveState();
+            renderStock();
+            showToast(`Mortalité / Réforme enregistrée (${qty}).`);
+        }
+
+        function getTotalDeadCount() {
+            const batchDead = state.stock.reduce((sum, s) => sum + (Number(s.deadCount) || 0), 0);
+            const logDead = (state.mortalityLogs || []).reduce((sum, m) => sum + (Number(m.qty) || 0), 0);
+            return Math.max(batchDead, logDead);
+        }
+
+        function exportBatchSummaryCSV() {
+            const rows = [['AgroVielle', 'Type', 'Libelle', 'Quantite', 'Morts', 'Details']];
+            state.stock.forEach(s => rows.push(['AgroVielle', s.category, s.species, s.qty, s.deadCount || 0, `${s.unitPrice} FCFA (${s.arrivalDate})`]));
+            (state.mortalityLogs || []).forEach(m => rows.push(['AgroVielle', 'MORTALITE', m.reason, 0, m.qty, m.date]));
+            state.nutritionLogs.forEach(n => rows.push(['AgroVielle', 'RATION', `${n.species} ${n.phase}`, n.count, 0, `${n.feedKg} kg/j`]));
+            const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+            downloadFile('agrovielle-recap-bande.csv', 'text/csv;charset=utf-8;', csv);
+            showToast('Récapitulatif bande CSV téléchargé.');
+        }
+
+        function printBatchSummaryPDF() {
+            openReceiptModal();
+            const body = document.getElementById('receipt-body');
+            body.innerHTML += `<hr class="my-2 border-slate-200"><p class="font-black text-indigo-900">Résumé des bandes (PDF) — Total morts : ${getTotalDeadCount()}</p>` +
+                state.stock.slice(0, 6).map(s => `<p>• ${escapeHtml(s.species)} (${escapeHtml(s.category)}) : <strong>${s.qty}</strong> • Morts : <strong class="text-rose-700">${s.deadCount || 0}</strong></p>`).join('');
+            setTimeout(() => window.print(), 200);
+        }
+
+        function renderStock() {
+            const tbody = document.getElementById('stock-table-body');
+            document.getElementById('stock-count').textContent = state.stock.length;
+            const totalVal = state.stock.reduce((sum, s) => sum + (s.qty * s.unitPrice), 0);
+            const totalAlive = state.stock.filter(s => s.category !== 'Alimentation').reduce((sum, s) => sum + s.qty, 0);
+            const totalDead = getTotalDeadCount();
+
+            document.getElementById('stock-dead-count').textContent = totalDead;
+            document.getElementById('stock-value').textContent = totalVal.toLocaleString('fr-FR');
+            document.getElementById('account-alive-total').textContent = totalAlive.toLocaleString('fr-FR');
+            document.getElementById('account-dead-total').textContent = totalDead.toLocaleString('fr-FR');
+            document.getElementById('account-value-total').textContent = `${totalVal.toLocaleString('fr-FR')} F`;
+
+            if (!state.stock.length) {
+                tbody.innerHTML = '<tr><td colspan="7" class="py-4 text-center text-slate-400">Aucun lot enregistré.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = state.stock.map(s => `
+                <tr>
+                    <td class="py-2.5 px-3 font-bold text-slate-900">${escapeHtml(s.species)}</td>
+                    <td class="py-2.5 px-3">${escapeHtml(s.category)}</td>
+                    <td class="py-2.5 px-3 font-black text-indigo-700">${s.qty}</td>
+                    <td class="py-2.5 px-3 font-black text-rose-700">${s.deadCount || 0}</td>
+                    <td class="py-2.5 px-3">${Number(s.unitPrice).toLocaleString('fr-FR')} FCFA</td>
+                    <td class="py-2.5 px-3">${escapeHtml(s.arrivalDate)}</td>
+                    <td class="py-2.5 px-3 text-right space-x-1">
+                        <button type="button" onclick="adjustStockQty('${s.id}', 1)" class="px-2 py-1 rounded bg-indigo-100 text-indigo-900 font-bold" title="Ajouter vivant">+</button>
+                        <button type="button" onclick="adjustDeadCount('${s.id}', 1)" class="px-2 py-1 rounded bg-rose-100 text-rose-900 font-bold" title="Ajouter mort">+Mort</button>
+                        <button type="button" onclick="deleteStockItem('${s.id}')" class="px-2 py-1 rounded bg-slate-100 text-rose-800 font-bold"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function calculateNutrition(e) {
+            e.preventDefault();
+            const species = document.getElementById('nut-species').value;
+            const phase = document.getElementById('nut-phase').value;
+            const count = Number(document.getElementById('nut-count').value);
+            const weight = Number(document.getElementById('nut-weight').value);
+            const wastePct = Number(document.getElementById('nut-waste').value || 0);
+            const heatPct = Number(document.getElementById('nut-heat').value || 0);
+            const mortPct = Number(document.getElementById('nut-mort').value || 0);
+
+            const speciesFactor = {
+                'Poulets de chair': 0.085,
+                'Pondeuses': 0.072,
+                'Coquelets': 0.068,
+                'Bovins': 0.032,
+                'Ovins': 0.038,
+                'Caprins': 0.038,
+                'Porcins': 0.045
+            }[species] || 0.04;
+            const phaseFactor = { 'Démarrage': 1.15, 'Croissance': 1.0, 'Engraissement': 1.1, 'Reproduction': 1.05 }[phase] || 1.0;
+            const proteinPct = { 'Démarrage': 21, 'Croissance': 18, 'Engraissement': 16, 'Reproduction': 17 }[phase] || 16;
+
+            const effectiveCount = Math.max(0, count * (1 - mortPct / 100));
+            const baseFeed = effectiveCount * weight * speciesFactor * phaseFactor;
+            const feedKg = +(baseFeed * (1 + wastePct / 100) * (1 - heatPct / 100)).toFixed(1);
+            const waterL = +(feedKg * (species.includes('Poulet') || species === 'Pondeuses' || species === 'Coquelets' ? 2.4 : 2.8)).toFixed(1);
+
+            document.getElementById('nut-feed-kg').textContent = `${feedKg} kg / j`;
+            document.getElementById('nut-water-l').textContent = `Eau : ${waterL} L / j • Protéine cible : ${proteinPct}%`;
+            document.getElementById('nut-factor-summary').textContent = `Ajusté : -${mortPct}% mortalité, +${wastePct}% gaspillage, -${heatPct}% chaleur.`;
+            document.getElementById('nut-advice').textContent = `${species} (${phase}) : fractionnez en 2 à 3 distributions aux heures fraîches et assurez eau propre.`;
+
+            state.nutritionLogs.unshift({ id: 'NUT-' + Date.now(), species, phase, count, weight, feedKg, waterL, proteinPct });
+            state.nutritionLogs = state.nutritionLogs.slice(0, 9);
+            saveState();
+            renderNutritionLogs();
+            showToast('Ration calibrée calculée.');
+        }
+
+        function renderNutritionLogs() {
+            const wrap = document.getElementById('nutrition-history-list');
+            if (!state.nutritionLogs.length) {
+                wrap.innerHTML = '<p class="text-slate-400">Aucune ration enregistrée.</p>';
+                return;
+            }
+            wrap.innerHTML = state.nutritionLogs.map(n => `
+                <div class="p-3 rounded-2xl border border-green-200 bg-green-50/60">
+                    <p class="font-black text-green-950">${escapeHtml(n.species)} • ${escapeHtml(n.phase)}</p>
+                    <p class="text-slate-700">${n.count} têtes (${n.weight} kg) → <strong>${n.feedKg} kg/j</strong> • ${n.waterL} L eau</p>
+                </div>
+            `).join('');
+        }
+
+        function previewHealthPhoto(e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                document.getElementById('health-photo-preview').src = reader.result;
+                document.getElementById('health-photo-preview-wrap').classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function runPhotoDiagnostic(e) {
+            e.preventDefault();
+            const symptom = document.getElementById('health-symptom').value;
+            const med = document.getElementById('health-med').value.trim();
+            const adviceMap = {
+                "Abattement / Perte d'appétit": 'Isolez l’animal, contrôlez la température rectale et consultez un vétérinaire.',
+                'Toux / Détresse respiratoire': 'Ventilez le bâtiment sans courants d’air directs.',
+                'Diarrhée / Déshydratation': 'Réhydratation orale immédiate + contrôle parasitaire.',
+                'Lésions cutanées / Parasites': 'Désinfection locale / traitement acaricide et isolement.'
+            };
+            const msg = adviceMap[symptom] || 'Surveillance vétérinaire recommandée.';
+            document.getElementById('health-diagnostic-result').textContent = `${symptom} — ${msg}${med ? ' • Traitement : ' + med : ''}`;
+            state.healthLogs.unshift({ id: 'HLT-' + Date.now(), symptom, med, msg, date: new Date().toLocaleDateString('fr-FR') });
+            document.getElementById('health-med').value = '';
+            saveState();
+            renderHealthLogs();
+            pushNotification(`Diagnostic enregistré : ${symptom}.`);
+        }
+
+        function renderHealthLogs() {
+            const wrap = document.getElementById('health-logs-list');
+            if (!state.healthLogs.length) {
+                wrap.innerHTML = '<p class="text-slate-500">Aucun historique sanitaire.</p>';
+                return;
+            }
+            wrap.innerHTML = state.healthLogs.map(h => `
+                <div class="p-2.5 rounded-xl bg-blue-50/70 border border-blue-200">
+                    <p class="font-bold text-blue-950">${escapeHtml(h.symptom)} <span class="text-[10px] text-slate-500">(${escapeHtml(h.date)})</span></p>
+                    <p class="text-slate-700">${escapeHtml(h.msg)}</p>
+                    ${h.med ? `<p class="text-[11px] font-bold text-blue-700 mt-0.5">Traitement : ${escapeHtml(h.med)}</p>` : ''}
+                </div>
+            `).join('');
+        }
+
+        function addPharmacyProduct(e) {
+            e.preventDefault();
+            state.pharmacyCatalog = state.pharmacyCatalog || [];
+            state.pharmacyCatalog.unshift({
+                id: 'PH-' + Date.now(),
+                product: document.getElementById('pharm-product').value.trim(),
+                supplier: document.getElementById('pharm-supplier').value.trim(),
+                waitTime: document.getElementById('pharm-wait').value.trim() || 'Voir notice',
+                outOfStock: false
+            });
+            e.target.reset();
+            saveState();
+            renderPharmacyCatalog();
+            showToast('Produit ajouté au catalogue local.');
+        }
+
+        function togglePharmacyStock(id) {
+            const item = (state.pharmacyCatalog || []).find(p => p.id === id);
+            if (!item) return;
+            item.outOfStock = !item.outOfStock;
+            saveState();
+            renderPharmacyCatalog();
+            showToast(item.outOfStock ? 'Rupture de stock signalée.' : 'Produit marqué disponible.');
+        }
+
+        function renderPharmacyCatalog() {
+            const wrap = document.getElementById('pharmacy-catalog-list');
+            if (!wrap) return;
+            const list = state.pharmacyCatalog || [];
+            if (!list.length) {
+                wrap.innerHTML = '<p class="text-slate-400 col-span-full">Aucun produit enregistré.</p>';
+                return;
+            }
+            wrap.innerHTML = list.map(p => `
+                <div class="p-3 rounded-xl border ${p.outOfStock ? 'border-rose-300 bg-rose-50/70' : 'border-slate-200 bg-white'} flex flex-col justify-between gap-2">
+                    <div>
+                        <div class="flex items-start justify-between gap-1">
+                            <p class="font-black text-slate-900">${escapeHtml(p.product)}</p>
+                            <span class="shrink-0 text-[10px] font-black px-2 py-0.5 rounded-full ${p.outOfStock ? 'bg-rose-600 text-white' : 'bg-emerald-100 text-emerald-900'}">${p.outOfStock ? 'Rupture' : 'Dispo'}</span>
+                        </div>
+                        <p class="text-[11px] text-slate-600">${escapeHtml(p.supplier)}</p>
+                        <p class="text-[10px] font-bold text-blue-700 mt-0.5">Attente : ${escapeHtml(p.waitTime)}</p>
+                    </div>
+                    <button type="button" onclick="togglePharmacyStock('${p.id}')" class="w-full py-1.5 rounded-lg text-[11px] font-black ${p.outOfStock ? 'bg-emerald-700 text-white' : 'bg-rose-100 text-rose-800 hover:bg-rose-200'}">
+                        ${p.outOfStock ? 'Marquer disponible' : 'Signaler rupture de stock'}
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function selectIoTSensorPreset() {
+            const sel = document.getElementById('amb-source');
+            sel.value = 'Capteur Bluetooth/IoT';
+            updateAmbianceSourceUI();
+            showToast('Source définie sur Capteur Bluetooth/IoT.');
+        }
+
+        function updateOfflineSyncBadge() {
+            const badge = document.getElementById('offline-sync-badge');
+            const icon = document.getElementById('offline-sync-icon');
+            const text = document.getElementById('offline-sync-text');
+            if (!badge) return;
+            const online = navigator.onLine;
+            if (online) {
+                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-black bg-emerald-800/90 text-emerald-200 border border-emerald-600/70';
+                icon.className = 'fa-solid fa-wifi';
+                text.textContent = 'Synchronisé';
+            } else {
+                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-black bg-amber-500 text-slate-950 border border-amber-300';
+                icon.className = 'fa-solid fa-cloud-arrow-up';
+                text.textContent = 'Mode hors ligne actif';
+            }
+        }
+
+        function updateAmbianceSourceUI() {
+            const source = document.getElementById('amb-source').value;
+            const badge = document.getElementById('ambiance-source-badge');
+            const badgeText = document.getElementById('ambiance-source-badge-text');
+            const banner = document.getElementById('ambiance-warning-banner');
+            const title = document.getElementById('ambiance-warning-title');
+            const text = document.getElementById('ambiance-warning-text');
+
+            if (source === 'Capteur Bluetooth/IoT') {
+                badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-emerald-100 text-emerald-900 border border-emerald-300';
+                badgeText.textContent = 'Capteur Bluetooth/IoT (fiabilité élevée)';
+                banner.classList.add('hidden');
+            } else if (source === 'Station météo proche') {
+                badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-amber-100 text-amber-900 border border-amber-300';
+                badgeText.textContent = 'Station météo proche (fiabilité moyenne)';
+                banner.classList.remove('hidden');
+                title.textContent = 'Source externe : station météo proche';
+                text.textContent = 'Les valeurs d’une station météo reflètent l’extérieur, pas le microclimat réel à l’intérieur du bâtiment d’élevage.';
+            } else {
+                badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-orange-100 text-orange-950 border border-orange-300';
+                badgeText.textContent = 'Estimation téléphone (fiabilité limitée)';
+                banner.classList.remove('hidden');
+                title.textContent = 'Avertissement : fiabilité limitée sans capteur externe';
+                text.textContent = 'Un téléphone seul ne mesure pas de façon fiable l’humidité et la température ambiantes d’un bâtiment d’élevage sans capteur externe (Bluetooth/IoT) ou station proche.';
+            }
+        }
+
+        function logAmbianceReading(e) {
+            e.preventDefault();
+            const source = document.getElementById('amb-source').value;
+            const temp = Number(document.getElementById('amb-temp').value);
+            const humidity = Number(document.getElementById('amb-humidity').value);
+
+            document.getElementById('climate-temp').textContent = `${temp}°C / ${humidity}%`;
+            document.getElementById('climate-message').textContent = temp >= 38
+                ? 'Alerte forte chaleur : eau fraîche continue, ombrage renforcé et ventilation maximale.'
+                : 'Ambiance acceptable : poursuivez la surveillance régulière.';
+
+            state.ambianceLogs.unshift({
+                id: 'AMB-' + Date.now(),
+                source,
+                temp,
+                humidity,
+                date: new Date().toLocaleString('fr-FR')
+            });
+            state.ambianceLogs = state.ambianceLogs.slice(0, 12);
+            saveState();
+            renderAmbianceLogs();
+            pushNotification(`Relevé Ambiance : ${temp}°C / ${humidity}% (${source}).`);
+            showToast('Relevé d’ambiance enregistré.');
+        }
+
+        function renderAmbianceLogs() {
+            const wrap = document.getElementById('ambiance-logs-list');
+            if (!state.ambianceLogs.length) {
+                wrap.innerHTML = '<p class="text-slate-500">Aucun relevé d’ambiance.</p>';
+                return;
+            }
+            wrap.innerHTML = state.ambianceLogs.map(a => `
+                <div class="p-2.5 rounded-xl bg-amber-50/70 border border-amber-200 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <p class="font-black text-amber-950">${a.temp}°C • ${a.humidity}% humidité</p>
+                        <p class="text-[11px] text-slate-600">Source : <strong>${escapeHtml(a.source)}</strong></p>
+                    </div>
+                    <span class="text-[10px] text-slate-500">${escapeHtml(a.date)}</span>
+                </div>
+            `).join('');
+        }
+
+        function publishListing(e) {
+            e.preventDefault();
+            const species = document.getElementById('list-species').value;
+            const stateVal = document.getElementById('list-state').value;
+            const title = document.getElementById('list-title').value.trim();
+            const price = Number(document.getElementById('list-price').value);
+            const photoInput = document.getElementById('list-photo-url').value.trim();
+            const fallbackPhoto = `https://placehold.co/600x360/ecfdf5/065f46?text=${encodeURIComponent(species + ' ' + stateVal)}`;
+
+            state.listings.unshift({
+                id: 'LST-' + Date.now(),
+                title,
+                species,
+                state: stateVal,
+                price,
+                photoUrl: photoInput || fallbackPhoto,
+                notes: document.getElementById('list-notes').value.trim() || (state.identity ? state.identity.region : 'Burkina Faso'),
+                breederPhone: state.identity ? state.identity.phone : '+22664296581'
+            });
+            e.target.reset();
+            saveState();
+            renderBreederListings();
+            renderClientMarketplace();
+            pushNotification(`Nouvelle annonce publiée : ${title} (${stateVal}).`);
+            showToast('Annonce publiée !');
+        }
+
+        function deleteListing(id) {
+            state.listings = state.listings.filter(l => l.id !== id);
+            saveState();
+            renderBreederListings();
+            renderClientMarketplace();
+        }
+
+        function renderBreederListings() {
+            const grid = document.getElementById('breeder-listings-grid');
+            if (!state.listings.length) {
+                grid.innerHTML = '<p class="text-xs text-slate-400">Aucune annonce publiée.</p>';
+                return;
+            }
+            grid.innerHTML = state.listings.map(l => `
+                <div class="rounded-2xl border border-slate-200 overflow-hidden bg-white flex flex-col">
+                    <img src="${escapeAttr(l.photoUrl)}" alt="${escapeAttr(l.title)}" onerror="this.src='https://placehold.co/600x360/e2e8f0/334155?text=Photo+Indisponible'" class="w-full h-36 object-cover">
+                    <div class="p-3.5 flex-1 flex flex-col justify-between space-y-2">
+                        <div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[10px] font-black px-2 py-0.5 rounded-full ${l.state === 'Vivant' ? 'bg-emerald-100 text-emerald-900' : 'bg-rose-100 text-rose-800'}">${escapeHtml(l.state)}</span>
+                                <span class="text-xs font-black text-slate-900">${Number(l.price).toLocaleString('fr-FR')} FCFA</span>
+                            </div>
+                            <h4 class="text-sm font-black text-slate-900 mt-1">${escapeHtml(l.title)}</h4>
+                            <p class="text-xs text-slate-500">${escapeHtml(l.species)} • ${escapeHtml(l.notes)}</p>
+                        </div>
+                        <button type="button" onclick="deleteListing('${l.id}')" class="text-xs font-bold text-rose-600 hover:underline self-end">Supprimer</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderClientMarketplace() {
+            const grid = document.getElementById('client-listings-grid');
+            const filterState = document.getElementById('client-filter-state').value;
+            const filterSpecies = document.getElementById('client-filter-species').value;
+
+            const filtered = state.listings.filter(l => {
+                const okState = filterState === 'ALL' || l.state === filterState;
+                const okSpecies = filterSpecies === 'ALL' || l.species === filterSpecies;
+                return okState && okSpecies;
+            });
+
+            if (!filtered.length) {
+                grid.innerHTML = '<p class="text-sm text-slate-500 col-span-full">Aucune annonce ne correspond à ce filtre.</p>';
+                return;
+            }
+            grid.innerHTML = filtered.map(l => `
+                <div class="rounded-3xl border border-slate-200 overflow-hidden bg-white shadow-xs flex flex-col">
+                    <img src="${escapeAttr(l.photoUrl)}" alt="${escapeAttr(l.title)}" onerror="this.src='https://placehold.co/600x360/e2e8f0/334155?text=Photo+Indisponible'" class="w-full h-44 object-cover">
+                    <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-black px-2.5 py-0.5 rounded-full ${l.state === 'Vivant' ? 'bg-emerald-100 text-emerald-900' : 'bg-rose-100 text-rose-800'}">${escapeHtml(l.state)}</span>
+                                <span class="text-xs font-bold text-slate-500">${escapeHtml(l.species)}</span>
+                            </div>
+                            <h4 class="text-base font-black text-slate-900">${escapeHtml(l.title)}</h4>
+                            <p class="text-xs text-slate-500">${escapeHtml(l.notes)}</p>
+                            <p class="text-lg font-black text-emerald-900 pt-1">${Number(l.price).toLocaleString('fr-FR')} FCFA</p>
+                        </div>
+                        <button type="button" onclick="placeClientOrder('${l.id}')" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-black">
+                            Commander maintenant
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function placeClientOrder(listingId) {
+            const listing = state.listings.find(l => l.id === listingId);
+            if (!listing) return;
+            const order = {
+                id: 'CMD-' + Date.now().toString().slice(-5),
+                listingId: listing.id,
+                title: listing.title,
+                state: listing.state,
+                price: listing.price,
+                status: 'En attente',
+                date: new Date().toLocaleString('fr-FR')
+            };
+            state.orders.unshift(order);
+            saveState();
+            renderClientOrders();
+            renderBreederOrders();
+            pushNotification(`Nouvelle commande client : ${listing.title} (${order.id}).`);
+            showToast(`Commande ${order.id} envoyée !`);
+        }
+
+        function updateOrderStatus(orderId, status) {
+            const ord = state.orders.find(o => o.id === orderId);
+            if (!ord) return;
+            ord.status = status;
+            saveState();
+            renderBreederOrders();
+            renderClientOrders();
+            showToast(`Commande ${orderId} : ${status}`);
+        }
+
+        function renderBreederOrders() {
+            document.getElementById('orders-count').textContent = state.orders.length;
+            const wrap = document.getElementById('breeder-orders-list');
+            if (!state.orders.length) {
+                wrap.innerHTML = '<p class="text-slate-400">Aucune commande reçue.</p>';
+                return;
+            }
+            wrap.innerHTML = state.orders.map(o => `
+                <div class="p-3.5 rounded-2xl border border-orange-200 bg-orange-50/40 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <p class="font-black text-slate-900">${escapeHtml(o.id)} — ${escapeHtml(o.title)} (${escapeHtml(o.state)})</p>
+                        <p class="text-slate-600">${Number(o.price).toLocaleString('fr-FR')} FCFA • ${escapeHtml(o.date)} • <strong>${escapeHtml(o.status)}</strong></p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="updateOrderStatus('${o.id}', 'Confirmée')" class="px-3 py-1.5 rounded-xl bg-emerald-700 text-white font-bold">Confirmer</button>
+                        <button type="button" onclick="updateOrderStatus('${o.id}', 'Livrée')" class="px-3 py-1.5 rounded-xl bg-slate-800 text-white font-bold">Livrée</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderClientOrders() {
+            const wrap = document.getElementById('client-orders-list');
+            if (!state.orders.length) {
+                wrap.innerHTML = '<p class="text-slate-400">Aucune commande passée.</p>';
+                return;
+            }
+            wrap.innerHTML = state.orders.map(o => `
+                <div class="p-3 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                    <span class="font-bold text-slate-900">${escapeHtml(o.id)} — ${escapeHtml(o.title)}</span>
+                    <span class="text-slate-600">${Number(o.price).toLocaleString('fr-FR')} FCFA • <strong class="text-emerald-800">${escapeHtml(o.status)}</strong></span>
+                </div>
+            `).join('');
+        }
+
+        function openReceiptModal() {
+            const sub = state.subscription;
+            const id = state.identity || { name: '—', farm: '—', phone: '—', region: '—' };
+            document.getElementById('receipt-meta').textContent = `AgroVielle • Réf. ${sub ? sub.ref : 'AUCUNE'} • ${new Date().toLocaleDateString('fr-FR')}`;
+            document.getElementById('receipt-body').innerHTML = `
+                <p><strong>Éleveur :</strong> ${escapeHtml(id.name)} (${escapeHtml(id.farm)})</p>
+                <p><strong>Région / Tél :</strong> ${escapeHtml(id.region)} • ${escapeHtml(id.phone)}</p>
+                <p><strong>Forfait :</strong> ${sub ? escapeHtml(sub.plan) : 'Non activé'}</p>
+                <p><strong>Montant :</strong> ${sub ? Number(sub.amount || 0).toLocaleString('fr-FR') + ' FCFA' : '0 FCFA'}</p>
+                <p><strong>Bénéficiaire Mobile Money :</strong> +22664296581</p>
+                <p><strong>Effectifs (lots) :</strong> ${state.stock.length} • <strong>Morts :</strong> ${getTotalDeadCount()} • <strong>Commandes :</strong> ${state.orders.length}</p>
+            `;
+            document.getElementById('receipt-modal').classList.remove('hidden');
+        }
+
+        function closeReceiptModal() {
+            document.getElementById('receipt-modal').classList.add('hidden');
+        }
+
+        function exportRecordsCSV() {
+            const rows = [['Application', 'Type', 'ID', 'Libelle', 'Valeur', 'Detail']];
+            state.stock.forEach(s => rows.push(['AgroVielle', 'EFFECTIFS', s.id, s.species, s.qty * s.unitPrice, `Vivants:${s.qty} | Morts:${s.deadCount || 0}`]));
+            state.ambianceLogs.forEach(a => rows.push(['AgroVielle', 'AMBIANCE', a.id, `${a.temp}C/${a.humidity}%`, a.temp, a.source]));
+            state.orders.forEach(o => rows.push(['AgroVielle', 'COMMANDE', o.id, o.title, o.price, o.status]));
+            const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+            downloadFile('agrovielle-export.csv', 'text/csv;charset=utf-8;', csv);
+            showToast('Export CSV AgroVielle téléchargé.');
+        }
+
+        function exportRecordsJSON() {
+            downloadFile('agrovielle-backup.json', 'application/json', JSON.stringify(state, null, 2));
+            showToast('Export JSON AgroVielle téléchargé.');
+        }
+
+        function triggerJSONImport() {
+            document.getElementById('import-json-input').click();
+        }
+
+        function importRecordsJSON(e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const parsed = JSON.parse(reader.result);
+                    state = { ...structuredClone(DEFAULT_STATE), ...parsed };
+                    saveState();
+                    setLanguage(state.lang || 'fr');
+                    if (state.role) enterRole(state.role);
+                    else syncBreederUI();
+                    showToast('Sauvegarde AgroVielle importée.');
+                } catch (err) {
+                    showToast('Fichier JSON invalide.');
+                }
+            };
+            reader.readAsText(file);
+            e.target.value = '';
+        }
+
+        function downloadFile(filename, mime, content) {
+            const blob = new Blob([content], { type: mime });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        }
+
+        function escapeAttr(str) {
+            return escapeHtml(str);
+        }
+
+        function handleBrandLogoError(img) {
+            if (!img || img.dataset.fallbackApplied === 'true') return;
+            img.dataset.fallbackApplied = 'true';
+            img.src = FALLBACK_LOGO_SVG;
+        }
+
+        function applyBrandLogoSources() {
+            const logoSrc = (state && state.customLogoDataUrl) ? state.customLogoDataUrl : DEFAULT_LOGO_SRC;
+            ['brand-logo-header', 'brand-logo-gate', 'brand-logo-receipt'].forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.dataset.fallbackApplied = 'false';
+                el.src = logoSrc;
+            });
+            const favicon = document.querySelector('link[rel="icon"]');
+            if (favicon && !state.customLogoDataUrl) {
+                favicon.href = FALLBACK_LOGO_SVG;
+            }
+        }
+
+        function triggerBrandLogoUpload() {
+            const input = document.getElementById('brand-logo-input');
+            if (input) input.click();
+        }
+
+        function handleBrandLogoUpload(e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                state.customLogoDataUrl = reader.result;
+                saveState();
+                applyBrandLogoSources();
+                showToast('Logo AgroVielle mis à jour localement.');
+            };
+            reader.readAsDataURL(file);
+            e.target.value = '';
+        }
+
+        function resetBrandLogo() {
+            delete state.customLogoDataUrl;
+            saveState();
+            applyBrandLogoSources();
+            showToast('Logo réaliste AgroVielle restauré.');
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            applyBrandLogoSources();
+            setLanguage(state.lang || 'fr');
+            renderNotifications();
+            updateOfflineSyncBadge();
+            window.addEventListener('online', () => { updateOfflineSyncBadge(); showToast('Connexion rétablie : données synchronisées.'); });
+            window.addEventListener('offline', () => { updateOfflineSyncBadge(); showToast('Mode hors ligne actif : vos données restent sauvegardées.'); });
+            if (state.role === 'breeder' || state.role === 'client') {
+                enterRole(state.role);
+            } else {
+                syncBreederUI();
+            }
+        });
+    </script>
+</body>
+</html>
