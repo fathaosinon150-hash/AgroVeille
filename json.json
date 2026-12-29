@@ -1,0 +1,20 @@
+{
+       "name": "AgroVielle — Santé, Suivi & Rations",
+       "short_name": "AgroVielle",
+       "start_url": "./index.html",
+       "display": "standalone",
+       "background_color": "#064e3b",
+       "theme_color": "#064e3b",
+       "icons": [
+         {
+           "src": "watermarked_img_16714421912758380412.jpg",
+           "sizes": "192x192",
+           "type": "image/jpeg"
+         },
+         {
+           "src": "watermarked_img_16714421912758380412.jpg",
+           "sizes": "512x512",
+           "type": "image/jpeg"
+         }
+       ]
+     }
