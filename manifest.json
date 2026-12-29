@@ -5,8 +5,8 @@
   "start_url": "/AgroVeille/",
   "scope": "/AgroVeille/",
   "display": "standalone",
-  "background_color": "rgb(251, 251, 251)",
-  "theme_color": "#1b5e20",
+  "background_color": "rgb#ffffff",
+  "theme_color": "#FFFFFF",
   "icons": [
     {
       "src": "/AgroVeille/icons/icon-192x192.png",
