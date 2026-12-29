@@ -1,7 +1,7 @@
 {
   "name": "AgroVeille",
   "short_name": "AgroVeille",
-  "description": "Santé, suivi et rations pour l'élevage et l'agriculture.",
+  "description": "Santé, suivi et rations pour l'élevage.",
   "start_url": "/AgroVeille/",
   "scope": "/AgroVeille/",
   "display": "standalone",
