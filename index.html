@@ -4,7 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AgroVielle — Santé, Suivi &amp; Rations</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23ffffff'/%3E%3Cpath d='M36 6 A26 26 0 0 1 56 44' fill='none' stroke='%230f2942' stroke-width='5.5' stroke-linecap='round'/%3E%3Cpath d='M26 57 A26 26 0 0 1 9 20' fill='none' stroke='%2315803d' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M12 24 C7 18 11 10 19 13 C17 19 15 22 12 24 Z' fill='%2316a34a'/%3E%3Cpath d='M28 15 L34 11 L39 16 L35 22 L28 21 Z' fill='%23f59e0b'/%3E%3Cpath d='M32 10 C34 7 38 8 37 12' fill='%23dc2626'/%3E%3Cpath d='M21 31 C21 24 43 24 43 32 L40 42 L24 42 Z' fill='%2392400e'/%3E%3Cpath d='M23 26 C19 22 18 25 22 29 M41 26 C45 22 46 25 42 29' fill='none' stroke='%2378350f' stroke-width='2.5' stroke-linecap='round'/%3E%3Crect x='21' y='38' width='22' height='15' rx='7' fill='%23f8fafc' stroke='%230f2942' stroke-width='2'/%3E%3Ccircle cx='15' cy='47' r='5.5' fill='%2316a34a'/%3E%3Cpath d='M15 44.5 v5 M12.5 47 h5' stroke='%23ffffff' stroke-width='1.8' stroke-linecap='round'/%3E%3Cpath d='M22 54 L27 54 L30 49 L33 58 L36 53 L41 53' fill='none' stroke='%234ade80' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <link rel="icon" type="image/jpeg" href="./1_2.jpeg">
+    <link rel="apple-touch-icon" href="./1_2.jpeg">
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#064e3b">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -57,7 +60,7 @@
             <div class="flex items-center gap-2.5 min-w-0">
                 <div class="h-11 shrink-0 rounded-2xl bg-white px-2.5 py-1 flex items-center gap-2 shadow-xs border border-emerald-200/80">
                     <!-- Logo réaliste AgroVielle avec repli SVG intégré -->
-                    <img id="brand-logo-header" src="watermarked_img_16714421912758380412.jpg" alt="Logo AgroVielle — Santé, Suivi &amp; Rations" onerror="handleBrandLogoError(this)" class="h-9 w-auto max-w-[138px] object-contain rounded-lg shrink-0">
+                    <img id="brand-logo-header" src="1_2.jpeg" alt="Logo AgroVielle — Santé, Suivi &amp; Rations" onerror="handleBrandLogoError(this)" class="h-9 w-auto max-w-[138px] object-contain rounded-lg shrink-0">
                 </div>
                 <div class="min-w-0 hidden sm:block">
                     <p class="text-[11px] text-emerald-200/90 truncate" data-i18n="header_sub">Burkina Faso • Multi-Espèces</p>
@@ -66,6 +69,12 @@
 
             <!-- Contrôles langue, rôle & notifications -->
             <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                <!-- Bouton d'installation PWA (affiché automatiquement quand l'appareil le permet) -->
+                <button id="pwa-install-btn" type="button" onclick="promptPWAInstall()" class="hidden px-2.5 sm:px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-emerald-950 text-xs font-black flex items-center gap-1.5 shadow-xs">
+                    <i class="fa-solid fa-download"></i>
+                    <span>Installer AgroVielle</span>
+                </button>
+
                 <!-- Indicateur mode hors ligne / synchro -->
                 <span id="offline-sync-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-black bg-emerald-800/90 text-emerald-200 border border-emerald-600/70">
                     <i id="offline-sync-icon" class="fa-solid fa-wifi"></i>
@@ -115,17 +124,8 @@
         <!-- 0. ÉCRAN D'ACCUEIL / CHOIX DE RÔLE -->
         <section id="role-gate" class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
             <div class="max-w-3xl space-y-3">
-                <div class="inline-flex flex-wrap items-center gap-3 px-4 py-2.5 rounded-2xl bg-white border border-slate-200 shadow-xs">
-                    <img id="brand-logo-gate" src="watermarked_img_16714421912758380412.jpg" alt="Logo AgroVielle — Santé, Suivi &amp; Rations" onerror="handleBrandLogoError(this)" class="h-20 w-auto max-w-[240px] object-contain rounded-xl shrink-0">
-                    <div class="flex items-center gap-2">
-                        <button type="button" onclick="triggerBrandLogoUpload()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold">
-                            <i class="fa-solid fa-image mr-1"></i>Remplacer logo
-                        </button>
-                        <button type="button" onclick="resetBrandLogo()" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-[11px] font-bold">
-                            Réinitialiser
-                        </button>
-                        <input id="brand-logo-input" type="file" accept="image/*" onchange="handleBrandLogoUpload(event)" class="hidden">
-                    </div>
+                <div class="inline-flex items-center px-4 py-2.5 rounded-2xl bg-white border border-slate-200 shadow-xs">
+                    <img id="brand-logo-gate" src="1_2.jpeg" alt="Logo AgroVielle — Santé, Suivi &amp; Rations" onerror="handleBrandLogoError(this)" class="h-20 w-auto max-w-[240px] object-contain rounded-xl shrink-0">
                 </div>
                 <h2 class="text-2xl sm:text-3xl font-black text-slate-900" data-i18n="gate_title">Choisissez votre espace</h2>
                 <p class="text-sm text-slate-600" data-i18n="gate_desc">Pilotez votre élevage avec des modules codés par couleur : Effectifs (indigo), Rations (vert vif), Diagnostic (bleu), Ambiance (ambre/orange) avec traçabilité de la source de mesure, Commandes et Vente directe.</p>
@@ -839,7 +839,7 @@
         <div id="receipt-printable-card" class="bg-white w-full max-w-lg rounded-3xl p-6 shadow-2xl border border-slate-200 space-y-4">
             <div class="flex items-start justify-between border-b border-slate-200 pb-3">
                 <div class="flex items-center gap-3">
-                    <img id="brand-logo-receipt" src="watermarked_img_16714421912758380412.jpg" alt="Logo AgroVielle" onerror="handleBrandLogoError(this)" class="h-14 w-auto max-w-[160px] object-contain rounded-xl shrink-0">
+                    <img id="brand-logo-receipt" src="1_2.jpeg" alt="Logo AgroVielle" onerror="handleBrandLogoError(this)" class="h-14 w-auto max-w-[160px] object-contain rounded-xl shrink-0">
                     <div>
                         <h3 class="text-lg font-black leading-tight"><span class="text-[#065f46]">Agro</span><span class="text-[#ea580c]">Vielle</span> <span class="text-slate-900">— Reçu Officiel</span></h3>
                         <p class="text-[11px] font-bold text-[#0f2942]">Santé, Suivi &amp; Rations</p>
@@ -867,8 +867,8 @@
 
     <script>
         const STORAGE_KEY = 'agrovielle_bf_state_v1';
-        const DEFAULT_LOGO_SRC = 'watermarked_img_16714421912758380412.jpg';
-        const FALLBACK_LOGO_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23ffffff'/%3E%3Cpath d='M36 6 A26 26 0 0 1 56 44' fill='none' stroke='%230f2942' stroke-width='5.5' stroke-linecap='round'/%3E%3Cpath d='M26 57 A26 26 0 0 1 9 20' fill='none' stroke='%2315803d' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M14 44.2 v5.6 M11.2 47 h5.6' stroke='%2316a34a' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E";
+        const DEFAULT_LOGO_SRC = '1_2.jpeg';
+        const FALLBACK_LOGO_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 310'%3E%3Cdefs%3E%3CradialGradient id='bgPlate' cx='50%25' cy='38%25' r='62%25'%3E%3Cstop offset='0%25' stop-color='%23ffffff'/%3E%3Cstop offset='82%25' stop-color='%23f8fafc'/%3E%3Cstop offset='100%25' stop-color='%23eef2f6'/%3E%3C/radialGradient%3E%3CradialGradient id='emblemDepth' cx='48%25' cy='35%25' r='65%25'%3E%3Cstop offset='0%25' stop-color='%23ffffff'/%3E%3Cstop offset='78%25' stop-color='%23f8fafc'/%3E%3Cstop offset='100%25' stop-color='%23e2e8f0'/%3E%3C/radialGradient%3E%3ClinearGradient id='navyArc' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23254b75'/%3E%3Cstop offset='50%25' stop-color='%23102a43'/%3E%3Cstop offset='100%25' stop-color='%23071829'/%3E%3C/linearGradient%3E%3ClinearGradient id='leafMain' x1='0%25' y1='100%25' x2='100%25' y2='0%25'%3E%3Cstop offset='0%25' stop-color='%230f3f23'/%3E%3Cstop offset='42%25' stop-color='%2315803d'/%3E%3Cstop offset='78%25' stop-color='%2322c55e'/%3E%3Cstop offset='100%25' stop-color='%2386efac'/%3E%3C/linearGradient%3E%3ClinearGradient id='leafSide' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%234ade80'/%3E%3Cstop offset='55%25' stop-color='%2316a34a'/%3E%3Cstop offset='100%25' stop-color='%2314532d'/%3E%3C/linearGradient%3E%3ClinearGradient id='bullFur' x1='22%25' y1='0%25' x2='78%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23d97706'/%3E%3Cstop offset='32%25' stop-color='%23b45309'/%3E%3Cstop offset='68%25' stop-color='%237c2d12'/%3E%3Cstop offset='100%25' stop-color='%23451a03'/%3E%3C/linearGradient%3E%3CradialGradient id='bullForehead' cx='50%25' cy='35%25' r='55%25'%3E%3Cstop offset='0%25' stop-color='%23f59e0b' stop-opacity='0.55'/%3E%3Cstop offset='100%25' stop-color='%237c2d12' stop-opacity='0'/%3E%3C/radialGradient%3E%3ClinearGradient id='bullMuzzle' x1='0%25' y1='0%25' x2='0%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23f5f5f4'/%3E%3Cstop offset='45%25' stop-color='%23d6d3d1'/%3E%3Cstop offset='100%25' stop-color='%2378716c'/%3E%3C/linearGradient%3E%3ClinearGradient id='horn3d' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23fffbeb'/%3E%3Cstop offset='45%25' stop-color='%23d6c4a5'/%3E%3Cstop offset='85%25' stop-color='%23857869'/%3E%3Cstop offset='100%25' stop-color='%2344403c'/%3E%3C/linearGradient%3E%3ClinearGradient id='roosterGold' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23fef08a'/%3E%3Cstop offset='38%25' stop-color='%23f59e0b'/%3E%3Cstop offset='75%25' stop-color='%23ea580c'/%3E%3Cstop offset='100%25' stop-color='%239a3412'/%3E%3C/linearGradient%3E%3ClinearGradient id='comb3d' x1='0%25' y1='0%25' x2='0%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23f87171'/%3E%3Cstop offset='45%25' stop-color='%23dc2626'/%3E%3Cstop offset='100%25' stop-color='%237f1d1d'/%3E%3C/linearGradient%3E%3CradialGradient id='sheepWool3d' cx='38%25' cy='30%25' r='68%25'%3E%3Cstop offset='0%25' stop-color='%23ffffff'/%3E%3Cstop offset='62%25' stop-color='%23f1f5f9'/%3E%3Cstop offset='88%25' stop-color='%23cbd5e1'/%3E%3Cstop offset='100%25' stop-color='%2394a3b8'/%3E%3C/radialGradient%3E%3ClinearGradient id='agroGrad' x1='0%25' y1='0%25' x2='0%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23059669'/%3E%3Cstop offset='55%25' stop-color='%23065f46'/%3E%3Cstop offset='100%25' stop-color='%23022c22'/%3E%3C/linearGradient%3E%3ClinearGradient id='vielleGrad' x1='0%25' y1='0%25' x2='0%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23fb923c'/%3E%3Cstop offset='52%25' stop-color='%23ea580c'/%3E%3Cstop offset='100%25' stop-color='%239a3412'/%3E%3C/linearGradient%3E%3Cfilter id='shadowDeep' x='-18%25' y='-18%25' width='136%25' height='136%25'%3E%3CfeDropShadow dx='0' dy='5' stdDeviation='5' flood-color='%230f172a' flood-opacity='0.18'/%3E%3C/filter%3E%3Cfilter id='animalShadow' x='-15%25' y='-15%25' width='130%25' height='130%25'%3E%3CfeDropShadow dx='0' dy='2.5' stdDeviation='2' flood-color='%230f172a' flood-opacity='0.22'/%3E%3C/filter%3E%3Cfilter id='ecgGlow' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='1.8' result='blur'/%3E%3CfeMerge%3E%3CfeMergeNode in='blur'/%3E%3CfeMergeNode in='SourceGraphic'/%3E%3C/feMerge%3E%3C/filter%3E%3C/defs%3E%3Crect width='340' height='310' rx='30' fill='url(%23bgPlate)'/%3E%3Cg filter='url(%23shadowDeep)'%3E%3Ccircle cx='172' cy='118' r='88' fill='url(%23emblemDepth)' stroke='%23cbd5e1' stroke-width='1.5'/%3E%3Cpath d='M190 32 A88 88 0 0 1 222 194' fill='none' stroke='url(%23navyArc)' stroke-width='11.5' stroke-linecap='round'/%3E%3Cpath d='M190 35 A84 84 0 0 1 218 190' fill='none' stroke='%2360a5fa' stroke-width='1.4' stroke-linecap='round' opacity='0.45'/%3E%3Cpath d='M126 196 A88 88 0 0 1 94 74' fill='none' stroke='url(%23leafSide)' stroke-width='10' stroke-linecap='round'/%3E%3Cpath d='M94 74 C66 50 66 24 96 26 C106 46 102 64 94 74 Z' fill='url(%23leafSide)' stroke='%2314532d' stroke-width='0.8'/%3E%3Cpath d='M94 70 Q84 48 94 31 M90 56 Q83 52 79 54 M91 46 Q97 41 99 42' fill='none' stroke='%23dcfce7' stroke-width='1.3' stroke-linecap='round' opacity='0.85'/%3E%3Cpath d='M98 70 C106 36 140 16 170 20 C158 52 132 70 98 70 Z' fill='url(%23leafMain)' stroke='%230f3f23' stroke-width='0.9'/%3E%3Cpath d='M104 65 Q132 42 162 24 M120 53 Q116 40 124 33 M135 42 Q144 43 150 38' fill='none' stroke='%23dcfce7' stroke-width='1.4' stroke-linecap='round' opacity='0.9'/%3E%3C!-- Coq ultra-r%C3%A9aliste avec plumage d%C3%A9taill%C3%A9 --%3E%3Cg transform='translate(6,0)' filter='url(%23animalShadow)'%3E%3Cpath d='M174 58 C170 39 184 32 191 44 C196 31 210 37 206 52 C214 47 220 57 210 66 C204 62 184 62 174 58 Z' fill='url(%23comb3d)' stroke='%237f1d1d' stroke-width='1'/%3E%3Cpath d='M158 108 C155 81 170 55 190 53 C208 51 224 67 220 90 C216 108 202 120 184 120 C169 120 160 115 158 108 Z' fill='url(%23roosterGold)' stroke='%237c2d12' stroke-width='1.2'/%3E%3Cpath d='M165 82 Q176 68 183 86 M174 90 Q186 74 192 94 M168 100 Q180 86 188 104 M184 100 Q196 86 202 104' fill='none' stroke='%23fef9c3' stroke-width='2' stroke-linecap='round' opacity='0.8'/%3E%3Cpath d='M162 96 Q172 86 178 100' fill='none' stroke='%23c2410c' stroke-width='1.6' stroke-linecap='round' opacity='0.65'/%3E%3Cpolygon points='218,70 238,76 217,82' fill='%23f59e0b' stroke='%2392400e' stroke-width='1'/%3E%3Cline x1='218' y1='76' x2='234' y2='76' stroke='%2378350f' stroke-width='0.9'/%3E%3Cpath d='M212 82 C216 95 206 105 198 98 C196 90 203 83 212 82 Z' fill='url(%23comb3d)' stroke='%237f1d1d' stroke-width='0.9'/%3E%3Ccircle cx='203' cy='68' r='4.2' fill='%23fef08a' stroke='%2378350f' stroke-width='0.8'/%3E%3Ccircle cx='203.5' cy='68' r='2.6' fill='%230f172a'/%3E%3Ccircle cx='204.5' cy='66.8' r='1.1' fill='%23ffffff'/%3E%3C/g%3E%3C!-- Bovin brun %C3%A0 cornes ultra-r%C3%A9aliste --%3E%3Cg transform='translate(0,4)' filter='url(%23animalShadow)'%3E%3Cpath d='M114 90 Q98 60 119 52 Q117 70 127 88 Z' fill='url(%23horn3d)' stroke='%2357534e' stroke-width='1.1'/%3E%3Cpath d='M172 90 Q188 60 167 52 Q169 70 159 88 Z' fill='url(%23horn3d)' stroke='%2357534e' stroke-width='1.1'/%3E%3Cellipse cx='100' cy='102' rx='14' ry='7.5' transform='rotate(-20 100 102)' fill='%237c2d12' stroke='%23451a03' stroke-width='1.2'/%3E%3Cellipse cx='101' cy='103' rx='8' ry='3.5' transform='rotate(-20 101 103)' fill='%23fca5a5' opacity='0.3'/%3E%3Cellipse cx='186' cy='102' rx='14' ry='7.5' transform='rotate(20 186 102)' fill='%237c2d12' stroke='%23451a03' stroke-width='1.2'/%3E%3Cellipse cx='185' cy='103' rx='8' ry='3.5' transform='rotate(20 185 103)' fill='%23fca5a5' opacity='0.3'/%3E%3Cpath d='M111 106 C111 79 175 79 175 106 C175 129 166 154 143 158 C120 154 111 129 111 106 Z' fill='url(%23bullFur)' stroke='%23451a03' stroke-width='1.4'/%3E%3Cpath d='M122 92 Q143 80 164 92 Q154 116 143 124 Q132 116 122 92 Z' fill='url(%23bullForehead)'/%3E%3Cpath d='M129 90 Q143 83 157 90' fill='none' stroke='%23fde68a' stroke-width='2' stroke-linecap='round' opacity='0.45'/%3E%3Cellipse cx='143' cy='143' rx='22' ry='14' fill='url(%23bullMuzzle)' stroke='%2357534e' stroke-width='1.3'/%3E%3Cellipse cx='143' cy='138' rx='14' ry='5' fill='%23ffffff' opacity='0.28'/%3E%3Cellipse cx='134' cy='142' rx='3.8' ry='4.8' fill='%231c1917'/%3E%3Cellipse cx='152' cy='142' rx='3.8' ry='4.8' fill='%231c1917'/%3E%3Cpath d='M130 151 Q143 157 156 151' fill='none' stroke='%2344403c' stroke-width='1.7' stroke-linecap='round'/%3E%3Ccircle cx='127' cy='110' r='4.4' fill='%230f172a'/%3E%3Ccircle cx='128.4' cy='108.6' r='1.5' fill='%23ffffff'/%3E%3Ccircle cx='125.8' cy='111.4' r='0.7' fill='%23e2e8f0' opacity='0.8'/%3E%3Ccircle cx='159' cy='110' r='4.4' fill='%230f172a'/%3E%3Ccircle cx='160.4' cy='108.6' r='1.5' fill='%23ffffff'/%3E%3Ccircle cx='157.8' cy='111.4' r='0.7' fill='%23e2e8f0' opacity='0.8'/%3E%3C/g%3E%3C!-- Mouton blanc ultra-r%C3%A9aliste au premier plan --%3E%3Cg transform='translate(14,12)' filter='url(%23animalShadow)'%3E%3Cpath d='M160 128 C158 112 178 106 190 113 C206 108 220 122 218 138 C222 152 213 168 199 168 C192 176 174 176 164 167 C151 164 146 146 154 135 Z' fill='url(%23sheepWool3d)' stroke='%2394a3b8' stroke-width='1.3'/%3E%3Cpath d='M166 118 Q174 112 182 118 M188 116 Q198 112 204 122 M158 140 Q162 152 172 154 M206 138 Q210 150 200 156' fill='none' stroke='%2394a3b8' stroke-width='1.3' stroke-linecap='round' opacity='0.55'/%3E%3Cellipse cx='153' cy='135' rx='12.5' ry='6.2' transform='rotate(-22 153 135)' fill='%23e2e8f0' stroke='%2394a3b8' stroke-width='1.2'/%3E%3Cellipse cx='215' cy='135' rx='12.5' ry='6.2' transform='rotate(22 215 135)' fill='%23e2e8f0' stroke='%2394a3b8' stroke-width='1.2'/%3E%3Cpath d='M167 132 C167 120 201 120 201 132 C201 148 195 164 184 166 C173 164 167 148 167 132 Z' fill='%23ffffff' stroke='%23cbd5e1' stroke-width='1.2'/%3E%3Ccircle cx='175' cy='138' r='3.1' fill='%230f172a'/%3E%3Ccircle cx='176' cy='137' r='1.1' fill='%23ffffff'/%3E%3Ccircle cx='193' cy='138' r='3.1' fill='%230f172a'/%3E%3Ccircle cx='194' cy='137' r='1.1' fill='%23ffffff'/%3E%3Cpath d='M179 152 L184 156 L189 152' fill='none' stroke='%23fb7185' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/g%3E%3C!-- Croix verte sant%C3%A9 &amp; courbe ECG lumineuse --%3E%3Cg%3E%3Ccircle cx='110' cy='170' r='16.5' fill='%23ffffff' stroke='%2316a34a' stroke-width='2.4'/%3E%3Cpath d='M110 160 v20 M100 170 h20' stroke='%2316a34a' stroke-width='6' stroke-linecap='round'/%3E%3Cpolyline points='130,186 146,186 155,162 166,200 177,172 186,186 204,186' fill='none' stroke='%2322c55e' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round' filter='url(%23ecgGlow)'/%3E%3C/g%3E%3C/g%3E%3C!-- Typographie AgroVielle avec relief --%3E%3Ctext x='170' y='254' text-anchor='middle' font-family='Inter, Arial, sans-serif' font-size='48' font-weight='900' letter-spacing='-1.2'%3E%3Ctspan fill='url(%23agroGrad)'%3EAgro%3C/tspan%3E%3Ctspan fill='url(%23vielleGrad)'%3EVielle%3C/tspan%3E%3C/text%3E%3Ctext x='170' y='284' text-anchor='middle' font-family='Inter, Arial, sans-serif' font-size='17.5' font-weight='700' fill='%230f2942' letter-spacing='0.4'%3ESant%C3%A9, Suivi &amp; Rations%3C/text%3E%3C/svg%3E";
 
         const I18N = {
             fr: {
@@ -1965,46 +1965,60 @@
         }
 
         function applyBrandLogoSources() {
-            const logoSrc = (state && state.customLogoDataUrl) ? state.customLogoDataUrl : DEFAULT_LOGO_SRC;
             ['brand-logo-header', 'brand-logo-gate', 'brand-logo-receipt'].forEach(id => {
                 const el = document.getElementById(id);
                 if (!el) return;
                 el.dataset.fallbackApplied = 'false';
-                el.src = logoSrc;
+                el.src = DEFAULT_LOGO_SRC;
             });
             const favicon = document.querySelector('link[rel="icon"]');
-            if (favicon && !state.customLogoDataUrl) {
-                favicon.href = FALLBACK_LOGO_SVG;
+            if (favicon) {
+                favicon.href = DEFAULT_LOGO_SRC;
             }
         }
 
-        function triggerBrandLogoUpload() {
-            const input = document.getElementById('brand-logo-input');
-            if (input) input.click();
+        // --- INSTALLATION PWA (Android, iOS, Windows, Mac) ---
+        let deferredInstallPrompt = null;
+
+        window.addEventListener('beforeinstallprompt', (event) => {
+            event.preventDefault();
+            deferredInstallPrompt = event;
+            const installBtn = document.getElementById('pwa-install-btn');
+            if (installBtn) installBtn.classList.remove('hidden');
+        });
+
+        async function promptPWAInstall() {
+            if (!deferredInstallPrompt) {
+                showToast('Sur iPhone/Safari : Partager → Sur l’écran d’accueil.');
+                return;
+            }
+            deferredInstallPrompt.prompt();
+            const choice = await deferredInstallPrompt.userChoice;
+            if (choice.outcome === 'accepted') {
+                showToast('AgroVielle est en cours d’installation !');
+            }
+            deferredInstallPrompt = null;
+            const installBtn = document.getElementById('pwa-install-btn');
+            if (installBtn) installBtn.classList.add('hidden');
         }
 
-        function handleBrandLogoUpload(e) {
-            const file = e.target.files && e.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = () => {
-                state.customLogoDataUrl = reader.result;
-                saveState();
-                applyBrandLogoSources();
-                showToast('Logo AgroVielle mis à jour localement.');
-            };
-            reader.readAsDataURL(file);
-            e.target.value = '';
-        }
+        window.addEventListener('appinstalled', () => {
+            deferredInstallPrompt = null;
+            const installBtn = document.getElementById('pwa-install-btn');
+            if (installBtn) installBtn.classList.add('hidden');
+            showToast('AgroVielle a été installé avec succès !');
+        });
 
-        function resetBrandLogo() {
-            delete state.customLogoDataUrl;
-            saveState();
-            applyBrandLogoSources();
-            showToast('Logo réaliste AgroVielle restauré.');
+        function registerServiceWorker() {
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(() => console.log('Service Worker AgroVielle actif.'))
+                    .catch((err) => console.warn('Service Worker non enregistré:', err));
+            }
         }
 
         window.addEventListener('DOMContentLoaded', () => {
+            registerServiceWorker();
             applyBrandLogoSources();
             setLanguage(state.lang || 'fr');
             renderNotifications();
