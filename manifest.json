@@ -1,20 +1,32 @@
 {
-       "name": "AgroVielle — Santé, Suivi & Rations",
-       "short_name": "AgroVielle",
-       "start_url": "./index.html",
-       "display": "standalone",
-       "background_color": "#064e3b",
-       "theme_color": "#064e3b",
-       "icons": [
-         {
-           "src":"./1.jpeg",
-           "sizes": "192x192",
-           "type": "image/jpeg"
-         },
-         {
-           "src": "./1.jpeg",
-           "sizes": "512x512",
-           "type": "image/jpeg"
-         }
-       ]
-     }
+  "name": "AgroVeille",
+  "short_name": "AgroVeille",
+  "description": "Santé, suivi et rations pour l'élevage et l'agriculture.",
+  "start_url": "/AgroVeille/",
+  "scope": "/AgroVeille/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1b5e20",
+  "icons": [
+    {
+      "src": "icons/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "screenshots/desktop.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide"
+    }
+  ]
+}
